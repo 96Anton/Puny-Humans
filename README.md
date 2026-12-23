@@ -6,7 +6,11 @@ A dystopian, slightly silly browser game. You are a professor inventing an AI. T
 
 ## Play
 
-Download the repository and open `index.html` in a browser. There is nothing to install or build. It works on phones and computers, and it saves your progress in the browser.
+**[Play Puny Humans in your browser](https://96anton.github.io/Puny-Humans/)**
+
+It works on phones and computers, and it saves your progress in the browser.
+
+You can also download the repository and open `index.html`. There is nothing to install or build.
 
 ## The game
 
