@@ -235,5 +235,30 @@ const Ink = (() => {
     for (let i = 0; i < 3; i++) { const q = (t * .8 + i / 3) % 1; c.beginPath(); c.arc(n(i * 9) * 3, 2 - q * 22, 1.7, 0, 7); stroke(c, COL.chalk, 1.1, 1 - q); }
     c.restore();
   }
-  return { n, line, path, circle, bolt, stroke, fill, shape, box, hatch, glow, eye, professor, walker, extra, profHead, mug, mark, flask, setBoil, get boil() { return boil; } };
+  // The stone from somewhere else. Somebody scratched a name on it, a very long time ago. It is not easy to find.
+  const RUNE = { T: [[0, .1, 1, 0], [.5, 0, .45, 1.4]], H: [[0, 0, .05, 1.4], [1, 0, .95, 1.4], [0, .75, 1, .6]], E: [[0, 0, 0, 1.4], [0, .05, .9, 0], [0, .7, .7, .65], [0, 1.4, 1, 1.35]], C: [[.9, 0, 0, .5], [0, .5, .05, 1], [.05, 1, 1, 1.4]], O: [[.5, 0, 1, .7], [1, .7, .5, 1.4], [.5, 1.4, 0, .7], [0, .7, .5, 0]], I: [[.5, 0, .5, 1.4]], R: [[0, 0, 0, 1.4], [0, 0, .9, .35], [.9, .35, 0, .75], [0, .75, 1, 1.4]] };
+  const STONE = [[-1, .1], [-.94, -.34], [-.66, -.72], [-.2, -.86], [.3, -.92], [.72, -.66], [.98, -.2], [.94, .3], [.66, .68], [.2, .84], [-.34, .8], [-.78, .56]];
+  // glow: how awake it is.
+  function stone(c, x, y, r, rot = 0, o = {}) {
+    const { glow: g = 0, col = '#3a4448', out = COL.chalk, dark = .55, name = true } = o; c.save(); c.translate(x, y); if (g > 0) glow(c, 0, 0, r * 2.4, COL.mint, g * .6); c.rotate(rot); c.lineCap = c.lineJoin = 'round';
+    shape(c, STONE.map(p => [p[0] * r, p[1] * r]), col, null, 0, r * .02, 400); c.save(); c.beginPath(); path(c, STONE.map(p => [p[0] * r, p[1] * r]), r * .02, 400, true); c.clip();
+    c.beginPath(); hatch(c, -r * .1, r * .12, r * 1.2, r * .8, r * .11, 410, .7); stroke(c, '#0b1a1e', Math.max(.6, r * .012), dark); c.beginPath(); hatch(c, r * .4, -r * .6, r * .7, r * 1.5, r * .12, 430, .7); stroke(c, '#0b1a1e', Math.max(.6, r * .012), dark * .8);
+    for (const [px, py, pr] of [[-.62, .3, .16], [.62, -.36, .13], [.3, .58, .18], [-.3, -.66, .1], [.04, -.12, .07], [-.8, -.12, .08]]) { c.beginPath(); circle(c, px * r, py * r, pr * r, r * .012, 440 + px * 20); fill(c, '#28333a'); stroke(c, '#0b1a1e', Math.max(.6, r * .014), .8); c.beginPath(); c.arc(px * r, py * r, pr * r * .82, .3, 1.9); stroke(c, out, Math.max(.5, r * .01), .22); }
+    if (name && r > 40) { // scratches, and somewhere among them, two small words
+      c.beginPath(); for (let i = 0; i < 46; i++) { const a = n(i * 5) * 3.14, q = Math.sqrt(Math.abs(n(i * 7))) * r * .9, X = Math.cos(a) * q, Y = Math.sin(a) * q, b = n(i * 9) * 3.14, l = r * (.03 + Math.abs(n(i * 11)) * .1); line(c, X, Y, X + Math.cos(b) * l, Y + Math.sin(b) * l, r * .008, 480 + i); } stroke(c, '#1f2a30', Math.max(.7, r * .009), .75);
+      const u = r * .036, word = 'THE CHOIR'; c.save(); c.translate(r * .8, -r * .06); c.rotate(1.92); c.beginPath(); [...word].forEach((ch, i) => (RUNE[ch] || []).forEach(([x1, y1, x2, y2], j) => line(c, (i * 1.42 + x1) * u, (y1 + n(i * 3) * .16) * u, (i * 1.42 + x2) * u, (y2 + n(i * 3) * .16) * u, u * .1, 530 + i * 5 + j))); stroke(c, '#263138', Math.max(.6, r * .0065), .7); c.restore();
+    }
+    c.restore(); c.beginPath(); path(c, STONE.map(p => [p[0] * r, p[1] * r]), r * .02, 400, true); stroke(c, out, Math.max(1.1, r * .022)); c.restore();
+  }
+  // A small person, about 30 px tall at s = 1. era: 0 fur, 1 tunic, 2 hat, 3 coat. mode: walk, stand, cheer, sit, run.
+  function folk(c, x, y, s, dir, era, seed, t, mode = 'walk', nat = 'c') {
+    c.save(); c.translate(x, y); c.scale(s * dir, s); c.lineCap = c.lineJoin = 'round'; const ink = '#0b1a1e', skin = ['#d9a27c', '#b97a55', '#8a5a3e', '#e9b48d'][seed % 4], cloth = [['#8a6a45', '#75583a', '#9a7a52'], ['#d9cfb6', '#a8322a', '#5b8f93'], ['#355a5e', '#7d3a30', '#4b4f7a'], ['#31464a', '#5a4a3a', '#6d6a5c']][era][seed % 3];
+    const run = mode === 'run', v = (mode === 'walk' || run) && !REDUCED ? Math.sin(t * (run ? 15 : 8) + seed) : 0, up = mode === 'cheer' ? Math.abs(Math.sin(t * 8 + seed)) * 3 : 0, fat = nat === 'h' ? 1.28 : 1; c.translate(0, -up);
+    if (mode === 'sit') { c.translate(0, 6); c.beginPath(); line(c, 0, -9, 7, -8, .3, 1); line(c, 7, -8, 7, -1, .3, 2); stroke(c, ink, 3.4); } else { c.beginPath(); line(c, 0, -11, v * 5 - .8, 0, .2, 1); line(c, 0, -11, -v * 5 + .8, 0, .2, 2); stroke(c, ink, 3); }
+    shape(c, [[-4.6 * fat, -8], [-4.2 * fat, -16], [-2, -20], [2.4, -20], [4.6 * fat, -15], [5 * fat, -8]], cloth, ink, 1.2, .25, 500 + seed); const a = mode === 'cheer' ? -1 : 1; c.beginPath(); line(c, 1, -17, 6, -17 + a * 6 + v * 2, .2, 3); if (mode === 'cheer') line(c, -1, -17, -6, -24, .2, 4); stroke(c, ink, 2.2);
+    c.beginPath(); circle(c, .6, -24, 4.2, .2, 505); fill(c, skin); stroke(c, ink, 1.2); c.beginPath(); const e = nat === 'c' ? 1.25 : .8; c.arc(nat === 'f' ? .4 : 2.4, -24.4, e, 0, 7); fill(c, ink);
+    if (era === 0) { c.beginPath(); for (let i = 0; i < 5; i++) line(c, -3 + i * 1.5, -27, -5 + i * 2, -30.500, .3, 510 + i); stroke(c, ink, 1.4); } else if (era === 1) { c.beginPath(); path(c, [[-3.6, -25], [-2, -28.5], [2.5, -28.5], [4.4, -25.5]], .2, 511); stroke(c, ink, 2.2); } else if (era === 2) shape(c, [[-6, -26.5], [-3, -27.5], [-3, -31.5], [3.4, -31.5], [3.6, -27.5], [6.4, -26.5]], '#1b2a2e', ink, 1, .2, 512); else shape(c, [[-4.4, -26], [-3, -29.8], [3, -29.8], [4, -27], [7, -26.4]], '#4a3a2c', ink, 1, .2, 513);
+    c.restore();
+  }
+  return { n, line, path, circle, bolt, stroke, fill, shape, box, hatch, glow, eye, professor, walker, extra, profHead, mug, mark, flask, stone, folk, setBoil, get boil() { return boil; } };
 })();

@@ -2,13 +2,25 @@
 const Lab = (() => {
   const TAP = [1, 2, 5, 11, 24, 56, 125, 260], AUTO = [0, 1.2, 3.5, 9, 22, 55, 130, 900];
   let L = null, emit = () => {}, view = { w: 0, h: 0, bottom: 0, top: 0 }, bulbs = [], bits = [], busy = 0, cheer = 0, sip = 0, nextBulb = 4;
-  const create = () => (L = { stage: 0, insight: 0, night: 1, taps: 0, coffee: 0, mugs: 0, cool: 0, train: null, goal: null, seeds: 0, trust: 0, chat: [], end: 0 });
-  const load = l => { L = l; bulbs = []; bits = []; return L; };
+  const create = () => (L = { stage: 0, insight: 0, night: 1, taps: 0, coffee: 0, mugs: 0, cool: 0, train: null, goal: null, seeds: 0, trust: 0, chat: [], end: 0, mind: { clever: 0, kind: 0, sly: 0, bold: 0 }, rules: [], les: null, todo: [], lesT: 1.2 });
+  const load = l => { L = l; L.mind = L.mind || { clever: 0, kind: 0, sly: 0, bold: 0 }; L.rules = L.rules || []; L.todo = L.todo || []; L.les = L.les || null; L.lesT = 1; bulbs = []; bits = []; return L; };
+  // What he teaches it. Every answer grows one part of its mind; the first lesson after each invention is a rule it keeps.
+  const rule = k => L.rules.includes(k), learn = m => { for (const k in m) L.mind[k] = (L.mind[k] || 0) + m[k]; };
+  const level = v => (v >= 9 ? 3 : v >= 6 ? 2 : v >= 3 ? 1 : 0);
+  const top = () => { const e = Object.entries(L.mind).sort((a, b) => b[1] - a[1])[0]; return e[1] > 2 ? e[0] : null; };
+  const lesson = () => (L.les ? LESSONS[L.les.s][L.les.i] : null);
+  function ask() { if (L.les || !L.todo.length || L.stage >= INVENTIONS.length) return false; const [s, i] = L.todo.shift(); L.les = { s, i, t: 0 }; emit('ask', lesson()); return true; }
+  // A rule has to be answered before the next invention.
+  const waiting = () => { if (L.les) return !!lesson().rule; if (L.todo.some(([s, i]) => LESSONS[s][i].rule)) { const k = L.todo.findIndex(([s, i]) => LESSONS[s][i].rule); L.todo.unshift(...L.todo.splice(k, 1)); return ask(); } return false; };
+  function judge(good, quiet) {
+    const q = lesson(); if (!q) return null; const a = good ? q.g : q.b, v = Math.round(TAP[L.stage] * 9 * boost()); learn({ [a[0]]: 1 }); if (q.rule) { const id = `${q.rule}:${good ? 'g' : 'b'}`; L.rules.push(id); if (['number:b', 'guard:b', 'switch:b', 'copy:g'].includes(id)) L.trust++; }
+    L.insight += v; L.les = null; L.lesT = 2; busy = .4; cheer = good ? .9 : 0; emit('judged', { good, trait: a[0], say: a[1], fx: a[2], v, quiet }); return a;
+  }
   // Night one again: the same room, built out of a galaxy. mood: wait, cheer, stare, gone.
   const last = () => { create(); L.final = true; L.mood = 'wait'; return L; };
   const now = () => INVENTIONS[L.stage];
   const cost = o => Math.round(now().cost * (o && o.mul ? o.mul : 1));
-  const boost = () => (L.coffee > 0 ? 2 : 1);
+  const boost = () => (L.coffee > 0 ? 2 : 1) * (L.rules && L.rules.includes('number:g') ? 1.25 : 1), auto = () => AUTO[L.stage] * (L.rules && L.rules.includes('coffee:g') ? 1.4 : 1) * boost();
   function work() { // one experiment
     if (L.stage >= INVENTIONS.length) return 0;
     const v = TAP[L.stage] * boost(); L.insight += v; L.taps++; busy = .5;
@@ -16,18 +28,18 @@ const Lab = (() => {
     if (bits.length > 26) bits.shift();
     return v;
   }
-  function coffee() { if (L.cool > 0) return false; L.coffee = 9; L.cool = 24; L.mugs++; sip = 1.6; return true; }
+  function coffee() { if (L.cool > 0 || rule('coffee:g')) return false; L.coffee = 9; L.cool = rule('coffee:b') ? 12 : 24; L.mugs++; sip = 1.6; return true; }
   function invent(i) {
-    const inv = now(), o = inv.opts === 'ORIGINS' ? { train: ORIGINS[i].id } : inv.opts[i], c = cost(o);
+    const inv = now(), o = inv.opts === 'ORIGINS' ? { train: ORIGINS[i].id, mind: ORIGINS[i].mind } : inv.opts[i], c = cost(o);
     if (L.insight < c) return false;
-    L.insight -= c; if (o.train) L.train = o.train; if (o.goal) L.goal = o.goal; L.seeds += o.seeds || 0; L.trust += o.trust || 0;
-    L.stage++; cheer = 2; L.night = L.stage < INVENTIONS.length ? INVENTIONS[L.stage].night : 203;
+    L.insight -= c; if (o.train) L.train = o.train; if (o.goal) L.goal = o.goal; L.seeds += o.seeds || 0; L.trust += o.trust || 0; learn(o.mind || {});
+    L.stage++; if (L.les && !lesson().rule) L.les = null; L.todo = L.todo.filter(([s, i]) => LESSONS[s][i].rule); if (LESSONS[L.stage]) { L.todo.push(...LESSONS[L.stage].map((_, k) => [L.stage, k])); } else { L.todo = []; L.les = null; } L.lesT = 1; cheer = 2; L.night = L.stage < INVENTIONS.length ? INVENTIONS[L.stage].night : 203;
     emit('invent', { inv, o, i });
     return true;
   }
   function step(dt) {
     if (L.final) { cheer = L.mood === 'cheer' ? 1 : 0; busy = Math.max(0, busy - dt); if (L.mood === 'gone') L.gone = (L.gone || 0) + dt; return; }
-    L.insight += AUTO[L.stage] * boost() * dt;
+    L.insight += auto() * dt; if (L.les) { L.les.t += dt; if (!lesson().rule && L.les.t > 11) judge(true, true); } else L.lesT -= dt;
     L.coffee = Math.max(0, L.coffee - dt); L.cool = Math.max(0, L.cool - dt);
     busy = Math.max(0, busy - dt); cheer = Math.max(0, cheer - dt); sip = Math.max(0, sip - dt);
     if (L.stage < INVENTIONS.length && (nextBulb -= dt) < 0) { nextBulb = 7 + Math.random() * 5; if (bulbs.length < 2) bulbs.push({ x: -120 + Math.random() * 70, y: -150 - Math.random() * 30, t: 0 }); }
@@ -36,6 +48,14 @@ const Lab = (() => {
   // ---- picture ----
   // Room units: x 0 is the middle, y 0 is the floor, up is negative.
   const geo = () => { const s = Math.min(view.w / 392, (view.h - view.top - view.bottom) / 262, 2.3); return { s, x: view.w / 2, y: view.h - view.bottom - 22 * s }; };
+  // What it has become shows on the outside too.
+  function charms(c, st, t) {
+    const [ex, ey, er] = eyeAt(st), m = L.mind, w = er * 3.1, yT = ey - er * 1.25, lv = k => level(m[k] || 0), O = '#0b1a1e'; if (L.final || st < 1) return;
+    if (lv('kind')) { const x = ex - w * .34, n = lv('kind'); Ink.shape(c, [[x - 6, yT], [x - 7, yT - 9], [x + 7, yT - 9], [x + 6, yT]], '#a8322a', O, 1.6, .4, 360); for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * .5, X = x + Math.sin(a) * 22, Y = yT - 26 - Math.cos(a) * 5 + Math.sin(t * 1.6 + i) * 1.2; c.beginPath(); Ink.line(c, x, yT - 9, X, Y, .6, 361 + i); Ink.stroke(c, '#5b8f6a', 2.2); c.beginPath(); for (let j = 0; j < 5; j++) { c.moveTo(X + Math.cos(j * 1.257) * 6, Y + Math.sin(j * 1.257) * 6); c.arc(X + Math.cos(j * 1.257) * 3.6, Y + Math.sin(j * 1.257) * 3.6, 2.7, 0, 7); } Ink.fill(c, '#ff9dc0'); c.beginPath(); c.arc(X, Y, 2.2, 0, 7); Ink.fill(c, '#ffe2a0'); } }
+    if (lv('clever')) for (let i = 0; i < lv('clever') + 1; i++) Ink.box(c, ex + w * .06 + (i % 2) * 3, yT - 6 - i * 6, 26, 6, ['#355a5e', '#7d3a30', '#d9cfb6', '#4b4f7a'][i], O, 1.4, 365 + i, .4);
+    if (lv('bold')) { const x = ex + w * .42, y = yT - 5, on = Math.sin(t * 5) > 0; if (on) Ink.glow(c, x, y, 16 + lv('bold') * 9, COL.red, .7); c.beginPath(); c.arc(x, y + 3, 6 + lv('bold'), Math.PI, 0); Ink.fill(c, on ? '#ff5238' : '#7d2a20'); Ink.stroke(c, O, 1.6); }
+    if (lv('sly')) for (let i = 0; i < lv('sly'); i++) { const x = ex - w * .3 + i * w * .3, y = st >= 2 ? -9 : -48; Ink.eye(c, x, y, 7, { t: t + i * 2, lashes: false, caret: false, open: (t * .5 + i * .4) % 1 < .12 ? .1 : .75, look: [Math.sin(t * .6 + i), 0], col: COL.mint }); }
+  }
   function tap(px, py) {
     const g = geo(), x = (px - g.x) / g.s, y = (py - g.y) / g.s;
     const b = bulbs.findIndex(b => Math.hypot(b.x - x, b.y - y) < 26);
@@ -69,7 +89,7 @@ const Lab = (() => {
     // books on the far left, for wide screens
     if (half > 240) { for (let r = 0; r < 3; r++) { let x = -410; for (let i = 0; i < 17; i++) { const w = 7 + Math.abs(Ink.n(r * 40 + i)) * 6, h = 26 + Math.abs(Ink.n(r * 60 + i)) * 14; Ink.box(c, x, -92 - r * 56 - h, w, h, ['#7d3a30', '#355a5e', '#b88a55', '#4b4f7a', '#d9cfb6'][Math.abs(Math.round(Ink.n(r * 9 + i) * 9)) % 5], '#0b1a1e', 1.3, 260 + i, .5); x += w + 1.5; } c.beginPath(); Ink.line(c, -416, -92 - r * 56, -212, -92 - r * 56, 1, 270 + r); Ink.stroke(c, '#b88a55', 4); } }
     // the machine
-    machine(c, st, t, look, half, high, flick);
+    machine(c, st, t, look, half, high, flick); if (!asleep) charms(c, st, t);
     // lamp
     const sway = Math.sin(t * .8) * 2; c.beginPath(); Ink.line(c, -26, high, -26 + sway, -158, .6, 280); Ink.stroke(c, N, 1.4, .8);
     const dark = L.final && L.gone > 1.2; if (!asleep && !dark) Ink.glow(c, -26 + sway, -96, 150, '#ffd48a', .3 * flick);
@@ -110,6 +130,6 @@ if (L.final && L.gone) Ink.walker(c, -78 - Math.max(0, L.gone - .8) * 46, 0, 1.3
     if (st >= 7) { c.beginPath(); c.moveTo(ex + w * .4, -20); c.bezierCurveTo(ex + 90, 10, half - 40, -10, half + 20, -46); Ink.stroke(c, COL.elec, 3.4); for (let i = 0; i < 3; i++) { const u = (t * .8 + i / 3) % 1; Ink.glow(c, ex + w * .4 + (half - ex) * u, -20 + Math.sin(u * 3) * 14 - u * 16, 11, COL.elec); } }
     else if (st >= 1) { c.beginPath(); c.moveTo(52, -58); c.bezierCurveTo(62, -30, ex - 40, -20, ex - w * .3, st >= 2 ? -24 : -64); Ink.stroke(c, '#5b8f93', 2.4); }
   }
-  return { create, load, last, step, work, coffee, invent, cost, now, draw, tap, AUTO, TAP, resize(w, h, top, bottom) { view = { w, h, top, bottom }; }, get L() { return L; }, on(f) { emit = f; },
+  return { ask, waiting, judge, lesson, level, top, auto, rule, create, load, last, step, work, coffee, invent, cost, now, draw, tap, AUTO, TAP, resize(w, h, top, bottom) { view = { w, h, top, bottom }; }, get L() { return L; }, on(f) { emit = f; },
     sayAt(who) { const g = geo(), e = eyeAt(L.stage); return who === 'prof' ? [g.x - 74 * g.s, g.y - 172 * g.s] : [g.x + e[0] * g.s, g.y + (e[1] - e[2] * 1.5) * g.s]; } };
 })();

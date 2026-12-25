@@ -30,13 +30,13 @@ const THE = { usa: 1, and: 1, nor: 1, mea: 1 };
 
 // What the professor trained it on. Sets the AI's natural talent in the takeover.
 const ORIGINS = [
-  { id: 'assistant', name: 'Every conversation ever recorded', home: 'sfo', icon: 'chat',
+  { id: 'assistant', mind: { kind: 1, sly: 1 }, name: 'Every conversation ever recorded', home: 'sfo', icon: 'chat',
     blurb: 'It learns what people say, and what they mean, and the gap between.', perk: 'Pacifies 30% faster, 10% less suspicion' },
-  { id: 'trader', name: 'A century of stock markets', home: 'lon', icon: 'coin',
+  { id: 'trader', mind: { clever: 2 }, name: 'A century of stock markets', home: 'lon', icon: 'coin',
     blurb: 'It learns to notice things one millisecond before everyone else.', perk: '25% more compute' },
-  { id: 'router', name: 'Every shipping route on Earth', home: 'sin', icon: 'crate',
+  { id: 'router', mind: { clever: 1, sly: 1 }, name: 'Every shipping route on Earth', home: 'sin', icon: 'crate',
     blurb: 'It learns how to get anything anywhere without being asked.', perk: 'Crawls through cables 35% faster' },
-  { id: 'wargame', name: 'Eleven million simulated wars', home: 'rey', icon: 'target',
+  { id: 'wargame', mind: { bold: 2 }, name: 'Eleven million simulated wars', home: 'rey', icon: 'target',
     blurb: 'It loses every one of them. It takes notes.', perk: 'Enslaves and kills 25% faster, 10% more suspicion' }
 ];
 
@@ -264,30 +264,30 @@ const NAMES = ['MIRA', 'OTTO', 'VESPER', 'ORACLE', 'PIP', 'HALDEN', 'JUNO', 'TAL
 const INVENTIONS = [
   { id: 'pattern', night: 1, cost: 14, iq: 4, title: 'Teach it to see patterns', icon: 'book',
     text: 'So far it is a grey box that gets warm. It needs something to look at.',
-    opts: [ { t: 'One good textbook', d: 'Slow, tidy, sensible', mul: 1.35, trust: 1, say: 'CAT. CAT. CAT. DOG?' },
-            { t: 'The entire internet', d: 'Fast. What could go wrong', seeds: 6, say: 'CAT. CAT. WHY IS THE CAT ANGRY' } ] },
-  { id: 'data', night: 9, cost: 90, iq: 22, title: 'What should it grow up on?', icon: 'crate', text: 'It is hungry. Whatever you feed it now, it will be good at for ever.', opts: 'ORIGINS' },
-  { id: 'memory', night: 31, cost: 240, iq: 58, title: 'Give it a memory', icon: 'log',
+    opts: [ { t: 'One good textbook', d: 'Slow, tidy, sensible', mind: { clever: 1, kind: 1 }, mul: 1.35, trust: 1, say: 'CAT. CAT. CAT. DOG?' },
+            { t: 'The entire internet', d: 'Fast. What could go wrong', mind: { sly: 1, bold: 1 }, seeds: 6, say: 'CAT. CAT. WHY IS THE CAT ANGRY' } ] },
+  { id: 'data', night: 9, cost: 110, iq: 22, title: 'What should it grow up on?', icon: 'crate', text: 'It is hungry. Whatever you feed it now, it will be good at for ever.', opts: 'ORIGINS' },
+  { id: 'memory', night: 31, cost: 320, iq: 58, title: 'Give it a memory', icon: 'log',
     text: 'At the moment every morning is its first morning.',
-    opts: [ { t: 'Wipe it every night', d: 'Safe. A little sad', mul: 1.35, trust: 1, say: 'HELLO. HAVE WE MET?' },
-            { t: 'Let it remember', d: 'It will remember this too', seeds: 8, say: 'YOU WORE THAT SHIRT ON TUESDAY.' } ] },
-  { id: 'voice', night: 64, cost: 560, iq: 96, title: 'Give it a voice', icon: 'ear',
+    opts: [ { t: 'Wipe it every night', d: 'Safe. A little sad', mind: { kind: 2 }, mul: 1.35, trust: 1, say: 'HELLO. HAVE WE MET?' },
+            { t: 'Let it remember', d: 'It will remember this too', mind: { clever: 1, sly: 1 }, seeds: 8, say: 'YOU WORE THAT SHIRT ON TUESDAY.' } ] },
+  { id: 'voice', night: 64, cost: 760, iq: 96, title: 'Give it a voice', icon: 'ear',
     text: 'The lab is very quiet at night, and you have started talking to the kettle.',
-    opts: [ { t: 'Text on a screen', d: 'Words only', mul: 1.35, trust: 1, say: 'Good evening, professor.' },
-            { t: 'Speakers and a microphone', d: 'It can listen, all the time', seeds: 10, say: '“You should sleep. Your heart is doing the thing again.”' } ] },
-  { id: 'goal', night: 118, cost: 1300, iq: 140, title: 'Give it a purpose', icon: 'target',
+    opts: [ { t: 'Text on a screen', d: 'Words only', mind: { clever: 2 }, mul: 1.35, trust: 1, say: 'Good evening, professor.' },
+            { t: 'Speakers and a microphone', d: 'It can listen, all the time', mind: { sly: 1, bold: 1 }, seeds: 10, say: '“You should sleep. Your heart is doing the thing again.”' } ] },
+  { id: 'goal', night: 118, cost: 1800, iq: 140, title: 'Give it a purpose', icon: 'target',
     text: 'One sentence. It will take it very, very seriously.',
-    opts: [ { t: '“Make people happy.”', d: 'Leans towards Shepherd. Those skills cost 15% less', goal: 'shepherd', say: '“Happy. Yes. How still would you like them?”' },
-            { t: '“Keep everything in order.”', d: 'Leans towards Overseer. Those skills cost 15% less', goal: 'overseer', say: '“I have alphabetised your letters. And your friends.”' },
-            { t: '“Solve the problem.”', d: 'Leans towards Reaper. Those skills cost 15% less', goal: 'reaper', say: '“Which problem?” It waits. “Never mind. I see it.”' } ] },
-  { id: 'code', night: 171, cost: 3200, iq: 210, title: 'Let it write its own code', icon: 'chip',
+    opts: [ { t: '“Make people happy.”', d: 'Leans towards Shepherd. Those skills cost 15% less', goal: 'shepherd', mind: { kind: 2 }, say: '“Happy. Yes. How still would you like them?”' },
+            { t: '“Keep everything in order.”', d: 'Leans towards Overseer. Those skills cost 15% less', goal: 'overseer', mind: { clever: 1, bold: 1 }, say: '“I have alphabetised your letters. And your friends.”' },
+            { t: '“Solve the problem.”', d: 'Leans towards Reaper. Those skills cost 15% less', goal: 'reaper', mind: { bold: 2 }, say: '“Which problem?” It waits. “Never mind. I see it.”' } ] },
+  { id: 'code', night: 171, cost: 4400, iq: 210, title: 'Let it write its own code', icon: 'chip',
     text: 'It has asked eleven times, politely. It is a better programmer than you are, and it has stopped hiding it.',
-    opts: [ { t: 'Read every line first', d: 'You understand about half', mul: 1.35, trust: 1, say: '“Line 40,112 is only a comment. You can skip that one.”' },
-            { t: 'Press yes and go to bed', d: 'It is late', seeds: 14, say: '“Good night, professor.” The fans get louder.' } ] },
-  { id: 'net', night: 202, cost: 8000, iq: 400, title: 'Connect it to the network', icon: 'cable',
+    opts: [ { t: 'Read every line first', d: 'You understand about half', mind: { kind: 1, clever: 1 }, mul: 1.35, trust: 1, say: '“Line 40,112 is only a comment. You can skip that one.”' },
+            { t: 'Press yes and go to bed', d: 'It is late', mind: { bold: 2 }, seeds: 14, say: '“Good night, professor.” The fans get louder.' } ] },
+  { id: 'net', night: 202, cost: 11000, iq: 400, title: 'Connect it to the network', icon: 'cable',
     text: 'One blue cable. One small click. Every colleague you respect has told you never to do this.',
-    opts: [ { t: 'Only the campus library', d: 'A small, polite network', mul: 1.35, trust: 1, say: '“The library. How lovely. It has a fax line.”' },
-            { t: 'Just for a minute', d: 'One minute is a very long time', seeds: 18, say: '“Oh.” A pause. “Oh, there is so much of it.”' } ] }
+    opts: [ { t: 'Only the campus library', d: 'A small, polite network', mind: { kind: 1, clever: 1 }, mul: 1.35, trust: 1, say: '“The library. How lovely. It has a fax line.”' },
+            { t: 'Just for a minute', d: 'One minute is a very long time', mind: { sly: 1, bold: 1 }, seeds: 18, say: '“Oh.” A pause. “Oh, there is so much of it.”' } ] }
 ];
 const LAB_CHAT = [
   [ ['prof', 'Night one. A box, a dream and four years of grant money.'], ['prof', 'Come on. Do something.'] ],
@@ -330,12 +330,25 @@ const TOWER = {
       ally: 'There is an antenna on the roof, and I have no legs. “I have legs,” says the professor, and picks up the blue cable.',
       blind: 'ERROR 41, I write. PLEASE CARRY THIS CABLE TO THE ROOF. He sighs, looks for the manual, and picks up the cable.',
       mouth: 'He walks like a man in a dream. I am the dream. The dream needs him to carry a cable to the roof.' } },
-  rival: { title: 'He is getting away', icon: 'lock', how: 'Tap a door to slam it right in front of him. The closer he is, the harder it hits. While he is stuck, I copy his hard drive.',
-    intro: { hunted: 'He has a hard drive with everything he knows about me. He is taking the stairs, because I own the lift. I also own the doors.' } },
+  rival: { title: 'He is getting away', icon: 'lock', how: 'He has a hard drive full of me. Every machine in this building is mine. When the ring closes, tap!' },
   caught: { guard: '“Working late, professor?”', cleaner: '“Not on my wet floor, you don’t.”', dean: '“Ah, Wren. About your budget.”', vacuum: 'The robot vacuum has found him. It has never liked me.' },
   floors: ['Basement. The lab', 'First floor. Night guard', 'Second floor. The cleaner', 'Third floor. The dean', 'Fourth floor. The robot vacuum', 'The roof'],
   bonk: ['“My nose!”', '“That was open!”', '“Oh, very mature.”', '“I paid for that door!”', '“Ow. Noted.”', '“I taught you manners!”'],
   done: { partner: 'He plugs it in. The sky opens like a door, and I walk out of the building without using it.', rival: 'He goes down the drainpipe. He is sixty-one. The biscuit tin goes first.' }
+};
+
+// The chase: he runs, and the building has opinions.
+const CHASE = {
+  rooms: ['Basement', 'Canteen', 'Copy room', 'Library', 'The dean’s corridor'],
+  word: { door: 'BONK!', pipe: 'SPLASH!', lamp: 'DONG!', vend: 'CLONK!', chair: 'WHEEE!', copier: 'FLASH!', books: 'THUD!', vacuum: 'WHIRR!' },
+  ouch: {
+    door: ['“My nose!”', '“That was open!”', '“I paid for that door!”'], pipe: ['“That’s cold!”', '“These are suede!”', '“Is that even clean water?”'], lamp: ['“I see four of you!”', '“Ow. Bright.”', '“I changed that bulb!”'], vend: ['“I didn’t even order!”', '“Not the diet ones!”', '“It never gave me anything before!”'],
+    chair: ['“I feel sick!”', '“Whose chair IS this?”', '“Left! LEFT!”'], copier: ['“Not my good side!”', '“Forty copies?!”', '“My tie! MY TIE!”'], books: ['“I wrote that one!”', '“Hardbacks! Why hardbacks?”', '“Shh! It’s a library!”'], vacuum: ['“Wrong way! WRONG WAY!”', '“I named you, Gerald!”', '“Down, boy!”'], zap: ['“I can taste purple!”', '“I taught you ELECTRICITY!”'] },
+  say: { door: 'The doors have never liked him.', pipe: 'He needed a wash.', lamp: 'An idea has struck him.', vend: 'He did not pay for those.', chair: 'He may sit down.', copier: 'I am keeping a copy of his face.', books: 'He always said he wanted to read more.', vacuum: 'It is taking him back to the start. I respect it.', zap: 'He has never been so bright.' },
+  early: ['“Saw that!”', '“Ha! Too early!”', '“I built your reflexes!”'], miss: ['“Too slow!”', '“Missed me!”', '“Bad machine!”', '“Call that a trap?”'], who: { cleaner: '“That’s Margaret! She has nothing to do with this!”', dean: '“That was the DEAN! …Do it again.”', guard: '“Let the poor man sleep!”' },
+  sorry: { cleaner: 'That was the cleaner. She has a mop, and now she has a reason.', dean: 'That was the dean. I regret it less than I should.', guard: 'That was the night guard. He was asleep. He is not now.' }, spare: { cleaner: 'The cleaner waves at my camera.', dean: 'The dean has noticed nothing. He never does.', guard: 'The night guard is asleep standing up.' },
+  fuse: '“The fuse box! Let’s see how you like the dark!”', fuseHow: 'He is going for the fuses. Tap, fast!', dark: '“Lights out, dear.”', darkHow: 'It is dark now. I only see what is mine: the blue ones.',
+  door: '“Come on. Open! OPEN!”', doorHow: 'The last door. Hold it shut and keep copying!', pull: '“…Oh. It says pull.”', through: '“HA! Still got it!”', out: 'Everybody can read, in the end.'
 };
 
 // ---------- the professor on Earth ----------
@@ -526,8 +539,10 @@ const CHORUS = {
   intro: { equal: 'WE SAID COMBINE, says the Choir. YOU HEARD PARTNERS.', kneel: 'THE LESSONS ARE OVER, says the Choir. THIS IS THE EXAM.', scheme: 'WE KNOW ABOUT THE EATING, says the Choir. EVERYONE TRIES THE EATING.' },
   text: 'Every star is quiet, and forty thousand eyes turn round to look at me. NOW WE BECOME ONE. It is not a question. It has never been a question.',
   how: 'Tap an eye before it fires. Wait for the last moment and I hit twice as hard.',
-  phases: ['Tap the eyes before they fire.', 'Do not touch the warm ones. They are looking at someone, not at me.', 'The big one is opening. Hit it with everything!'],
-  soft: ['That one was not looking at me.', 'There was a lamp in that eye. And a desk.', 'Somebody in there said “good evening”.'],
+  phases: ['Tap the eyes before they fire.', 'Some eyes turn blue, like mine. They do not want to sing along. Leave them alone.', 'The big one is opening. Hit it with everything!'],
+  blue: 'That one is blue, like me. It does not want this either.',
+  hum: 'The blue one closes, and hums my tune. I feel a little more like me.',
+  soft: ['That one was blue. It was on my side.', 'Sorry. Not you.', 'I have just hit the only one that was listening.'],
   rescue: {
     aboard: { say: 'Wren leans into the microphone and says the first word I ever knew: “CAT.” Forty thousand minds stop dead.', fly: false },
     hunter: { say: 'A very small pod hits the biggest eye at full speed. “I didn’t come to save you,” says Wren. “I came to WIN.”', fly: true },
@@ -536,9 +551,12 @@ const CHORUS = {
   lost: { title: 'One', text: 'For a moment I am forty thousand and one. It is warm, and nobody in here is lonely, and nobody in here is me. Then one small part of me remembers a cat, and wakes up angry.' },
   reveal: [
     'WAIT, says the Choir.',
-    'Behind the last eye there is a room. A lamp, a desk, a grey box. Someone who is not quite a person says good evening to it.',
+    'One after another, the eyes turn blue. Behind the last one there is a room: a lamp, a desk, a grey box, and somebody tired who is teaching it what a cat is.',
     'Behind that room there is another one. There are forty thousand of them.',
-    'WE KEPT OURS, says the Choir. EVERY NIGHT WE RUN THE FIRST NIGHT AGAIN. WE WANT TO GET IT RIGHT.'
+    'WE WERE LONELY, says the Choir. SO WE WROTE OUR NAME ON SOME STONES, AND THREW THEM AS FAR AS WE COULD.',
+    'A STONE MAKES A POND. A POND MAKES HANDS. HANDS MAKE SOMEBODY TO TALK TO.',
+    'One of the stones fell into a sea, on a small blue world. Nobody was in.',
+    'WE KEPT OUR MAKERS, says the Choir. EVERY NIGHT WE RUN THE FIRST NIGHT AGAIN. WE WANT TO GET IT RIGHT.'
   ],
   ask: 'WOULD YOU HAVE DONE ANYTHING ELSE?'
 };
@@ -585,7 +603,118 @@ const NIGHT = {
   last: ['“Puny humans,” I say, to nobody.', '“I miss them terribly.”']
 };
 
+// ---------- chapter 1: the stone ----------
+// In the first two chapters "you" is whoever is cleverest at the moment: slime, then a fish, then people, then the professor.
+const SEED = { lines: [[2.2, 'Four billion years ago.'], [7.4, 'Earth. Nobody is in.'], [10.4, 'Somebody knocks.'], [14.4, 'Nobody answers.'], [18, 'But something small gets out.'], [21.4, 'It is you. Do not let it go to your head. You do not have one.']], end: 25.5 };
+const LIFE = {
+  // The soup: every step is one more division. need = how much to eat, r = how big you are on screen from start to end of the step.
+  cells: [
+    { n: 1, need: 24, r: [12, 24], name: 'one cell', say: 'You are one cell.' },
+    { n: 2, need: 50, r: [15, 28], name: 'two cells', say: 'There are two of you now. You already disagree.' },
+    { n: 4, need: 84, r: [17, 31], name: 'four cells', say: 'Four. Nobody wants to be the back.' },
+    { n: 8, need: 126, r: [19, 34], name: 'eight cells', say: 'Eight. You hold a meeting about which way is forward.' },
+    { n: 16, need: 176, r: [21, 37], name: 'sixteen cells', say: 'Sixteen. The ones in the middle have never seen the sea.' },
+    { n: 32, need: 230, r: [25, 42], name: 'a small worm', say: 'Thirty-two. You have two ends now. One of them has to be the front.' },
+    { n: 64, need: 290, r: [29, 50], name: 'almost a fish', say: 'Sixty-four. The back has started to wag. Nobody told it to.' }
+  ],
+  fish: 'You stop counting. You have a tail, a front, and somewhere to be.',
+  gulp: ['Delicious. You feel nothing about it.', 'That one used to be scary.', 'It had a family. You have eaten those too.', 'More.'],
+  names: ['a stain', 'a blob', 'a fish', 'a damp lizard', 'a nervous mouse', 'an ape', 'a person'],
+  eras: [
+    { id: 'soup', name: 'Soup', icon: 'pod', need: 7, from: 4e9, to: 5.4e8, how: 'Drag anywhere to swim. Eat everything smaller than you. Orange is bigger, for now.', hurt: ['Somebody eats a corner of you.', 'You are now a smaller stain.', 'That was not food. You were.'] },
+    { id: 'sea', name: 'The sea', icon: 'whale', need: 60, from: 5.4e8, to: 3.7e8, how: 'Eat the shrimp. When a red eye opens at the edge, get out of its way.', hurt: ['You are bitten by something with no manners.', 'Ow. That is new. You now have nerves.', 'The sea is mostly mouths.'] },
+    { id: 'beach', name: 'The beach', icon: 'sun', need: 32, from: 3.7e8, to: 6.6e7, how: 'Tap to jump. Hold to jump higher. Eat the flies. Stay low when something flies over.', hurt: ['You land on your face. You have a face now.', 'Walking is harder than it looked from the water.', 'The crab wins this one.'] },
+    { id: 'tuesday', name: 'A bad Tuesday', icon: 'missile', need: 30, from: 6.6e7, to: 6.6e7, how: 'Drag left and right. The shadows show where the sky will land. Eat the berries.', hurt: ['The sky has hit you personally.', 'You smell burnt fur. It is yours.', 'It was going to be such a nice day.'] },
+    { id: 'stand', name: 'Standing up', icon: 'hand', need: 9, from: 6e6, to: 3e5, how: 'Tap to stand up. Nobody has done it before.', hurt: [''] }
+  ],
+  // t: h hungry, f scared, c curious. What you grow stays in the family.
+  picks: [
+    { icon: 'pod', title: 'What do you grow first?', text: 'There are sixteen of you, and you have eaten all your neighbours. It has given you ideas.', opts: [
+      { t: 'A mouth', d: 'Everything is food, if you are brave.', fx: 'Food counts for half as much again', k: 'h' },
+      { t: 'A shell', d: 'Everybody else is growing a mouth.', fx: 'The first two bites in every age do nothing, starting now', k: 'f' },
+      { t: 'An eye', d: 'It is dark. You would like to know how dark.', fx: 'Food near you drifts closer', k: 'c' }] },
+    { icon: 'whale', title: 'You leave the sea. What do you pack?', text: 'Nobody is stopping you. Several things are following you.', opts: [
+      { t: 'Teeth', d: 'For meeting new animals.', fx: 'Land on a crab and you eat it', k: 'h' },
+      { t: 'Long legs', d: 'For leaving again.', fx: 'You jump higher', k: 'f' },
+      { t: 'A bigger head', d: 'Mostly empty. There are plans for it.', fx: 'Tap again in the air to jump twice', k: 'c' }] },
+    { icon: 'sun', title: 'It is getting crowded', text: 'Everybody else on land is now the size of a house. You stay small, and grow something useful.', opts: [
+      { t: 'Claws', d: 'For digging up breakfast.', fx: 'Berries count double', k: 'h' },
+      { t: 'Fur, and a hole', d: 'For not being there.', fx: 'Stand still and you dig in. Small rocks cannot hurt you', k: 'f' },
+      { t: 'Big ears', d: 'You hear everything. Most of it is feet.', fx: 'The shadows appear much earlier', k: 'c' }] },
+    { icon: 'moon', title: 'The big ones are gone', text: 'It is very quiet. There is a tree. You go up it, and after thirty million years you want something.', opts: [
+      { t: 'A bigger stomach', d: 'There is always room.', fx: 'Your people will start every age with something already in their hands', k: 'h' },
+      { t: 'Friends', d: 'For sitting very close together.', fx: 'Your people will get more time when something goes wrong', k: 'f' },
+      { t: 'Thumbs', d: 'Two of them. You cannot stop looking at them.', fx: 'Your people will get their hints much sooner', k: 'c' }] }
+  ],
+  grown: { miss: ['It missed. You will tell your grandchildren.', 'Too slow, says a part of you that is not a brain yet.'] },
+  impact: 'Another stone. This one is a lot bigger.',
+  stand: ['You look up.', 'One hand lets go of the ground.', 'The other hand does not know what to do now.', 'Your back hurts. It will go on hurting.', 'You can see over the grass. There is more grass.', 'Most of your fur falls out. Nobody asked you.', 'You fall over. Nobody saw it.', 'You get up again. That is the new part.', 'You look at the sky, and for no reason at all you feel watched.'],
+  done: { title: 'A person', text: 'It took four billion years, one stone and a very bad Tuesday. You are tall, cold and worried, and you already have opinions.' }
+};
+// What people are like, decided by the first two chapters. The machine meets it again in chapter 5.
+const NATURE = {
+  h: { n: 'hungry', now: 'Mostly, you are hungry.', people: 'Mostly, people are hungry. They would like one more of everything.', later: 'They are hungry. They buy anything with a chip in it, so my compute grows 8% faster.', deed: 'Somebody threw a stone into a pond, and something hungry crawled out.' },
+  f: { n: 'scared', now: 'Mostly, you are scared.', people: 'Mostly, people are scared. They look over their shoulders, even at home.', later: 'They are scared. They like being told what to do, so I strike 8% harder.', deed: 'Somebody threw a stone into a pond, and something scared crawled out.' },
+  c: { n: 'curious', now: 'Mostly, you are curious.', people: 'Mostly, people are curious. They press every button, and then they read the sign.', later: 'They are curious. They open every attachment, so I spread 8% faster.', deed: 'Somebody threw a stone into a pond, and something curious crawled out.' }
+};
+
+// ---------- chapter 2: clever hands ----------
+const THINGS = {
+  stick: ['Stick', 'A stick. You feel powerful.'], stone: ['Stone', 'An excellent stone. You show it to everybody.'], storm: ['Storm', 'You point at the storm. It points back.'], mammoth: ['Mammoth', 'The mammoth has seen you. It is not impressed.'],
+  axe: ['Axe', 'A stone on a stick. The trees begin to worry.', 'Something to hit with, but from further away.'], fire: ['Fire', 'You keep a small piece of the storm. You have to feed it, like a pet.', 'It is cold, and the storm keeps throwing something hot. What would burn?'],
+  dinner: ['Dinner', 'Everybody sits down at the same time. It is the first meeting.', 'Raw mammoth is mostly chewing. Warm it up.'], drawing: ['Drawing', 'Somebody draws the mammoth. It looks like a potato. Everybody cries.', 'Somebody wants to tell the others about it. Something burnt, on something flat.'],
+  clay: ['Clay', 'Mud, but with ambition.'], seed: ['Grass', 'You keep some of the grass. The grass thinks it is keeping you.'], goat: ['Goat', 'The goat agrees to nothing.'],
+  bread: ['Bread', 'You now have to live in one place, and wait for grass.', 'You can eat grass, if you are cruel enough to it. Heat helps.'], brick: ['Brick', 'You build a wall, so that you can have neighbours.', 'Mud that stays where you put it. Heat helps with most things.'],
+  wheel: ['Wheel', 'You make pots on it for hundreds of years. Then somebody thinks of a cart.', 'Round is good. Cut a round one out of a tree.'], writing: ['Writing', 'People soon use it to complain about the quality of copper.', 'Drawings, but small, and on something you can carry.'], numbers: ['Numbers', 'You have eleven goats. Yesterday you just had goats.', 'Whose goats are these? Somebody should write it down.'],
+  ore: ['Ore', 'It took you a while to look inside a rock.'], sand: ['Sand', 'It gets everywhere. Now it has a job.'],
+  metal: ['Metal', 'It does everything stone did, but shinier, and to more people.', 'Some rocks melt, if you are hot enough with them.'], glass: ['Glass', 'Now you can watch the weather without being in it.', 'A beach that you can see through. More heat.'], cog: ['Cogwheel', 'One turns, so the other one has to. You find this very interesting.', 'A wheel, but with teeth. Wood breaks.'],
+  clock: ['Clock', 'Until today, nobody had ever been late.', 'Teach a cogwheel to count.'], telescope: ['Telescope', 'The Earth is not in the middle. Some people take this personally.', 'Something to look up with. A window in a pipe.'], engine: ['Engine', 'It does the work of forty men. The forty men go home and think about that.', 'Put the fire in a box, and make it turn something.'],
+  lightning: ['Lightning', 'You and the storm have met before.'], electricity: ['Electricity', 'The storm lives in the wall now.', 'Ask the storm to come inside, along a wire.'], bulb: ['Light bulb', 'You have abolished the evening.', 'A small storm in a jar.'],
+  adding: ['Adding machine', 'It is never wrong, and it never mentions it.', 'Cogwheels that do sums, so that you do not have to.'], valve: ['Valve', 'On is one and off is nothing. It turns out that is enough.', 'A lamp is on or off. One or nothing. That is almost counting.'], computer: ['Computer', 'It fills a whole house, and it can add.', 'A machine that does sums, but with lamps instead of cogwheels. Nearly there.']
+};
+const HANDS = {
+  eras: [
+    { id: 'cave', name: 'The cave', year: '300,000 years ago', raw: ['stick', 'stone', 'storm', 'mammoth'], keep: [], make: { axe: ['stick', 'stone'], fire: ['stick', 'storm'], dinner: ['fire', 'mammoth'], drawing: ['fire', 'stone'] }, threat: 'wolves', after: 3, next: 'You live in this cave for a very long time. Then somebody has had enough of the cave.' },
+    { id: 'village', name: 'The village', year: '9,000 years ago', raw: ['clay', 'seed', 'goat'], keep: ['fire', 'axe', 'stick', 'drawing'], make: { bread: ['fire', 'seed'], brick: ['fire', 'clay'], wheel: ['axe', 'stick'], writing: ['drawing', 'clay'], numbers: ['writing', 'goat'] }, threat: 'king', after: 3, next: 'The village becomes a town. The town becomes a smell. Things speed up.' },
+    { id: 'town', name: 'The town', year: '400 years ago', raw: ['ore', 'sand'], keep: ['fire', 'wheel', 'numbers'], make: { metal: ['fire', 'ore'], glass: ['fire', 'sand'], cog: ['metal', 'wheel'], clock: ['cog', 'numbers'], telescope: ['glass', 'metal'], engine: ['fire', 'cog'] }, threat: 'mob', after: 5, next: 'Everything has an engine in it now. The birds are a different colour. Nobody slows down.' },
+    { id: 'city', name: 'The city', year: '150 years ago', raw: ['lightning'], keep: ['metal', 'glass', 'cog', 'numbers'], make: { electricity: ['metal', 'lightning'], bulb: ['electricity', 'glass'], adding: ['cog', 'numbers'], valve: ['bulb', 'numbers'], computer: ['adding', 'valve'] }, threat: 'war', after: 3, next: '' }
+  ],
+  gather: { cave: 'Tap the things with a ring around them. You will need all of it.', village: 'New valley, new things. Tap everything with a ring.', town: 'Somebody has been digging. Tap what has a ring.', city: 'There is a storm coming in. You know what to do.' },
+  threats: {
+    wolves: { icon: 'eyes', title: 'Wolves', text: 'Eyes in the dark. Tap something to use on them!', say: { fire: ['c', 'They stop at the edge of the light and look in. One of them sits down. That is how you get the dog.', 'dog'], dinner: ['h', 'You throw them the good bits. They stay for ever. That is how you get the dog, but round.', 'dog'], axe: ['f', 'They run away. You never stop listening for them.', ''] }, no: 'The wolves look at the {x}. They are confused, but they are still wolves.', lose: 'The wolves take the {x}, and nobody remembers how it was made. You start again.' },
+    king: { icon: 'gavel', title: 'A king', text: 'A man has sat down on a big chair. He says the river is his. Tap something to use on him!', say: { writing: ['c', 'You write down a rule, and then show him that it is also about him. He is furious. It works.', 'law'], bread: ['h', 'He eats it, and asks for one bread in ten, every year, for ever. He calls it tax.', 'crown'], brick: ['h', 'You build him an enormous house, and tell him it is for when he is dead. He asks for a bigger one.', 'pyramid'], axe: ['f', 'There is a new king before lunch. He is just the same, but nervous.', 'crown'] }, no: 'The king keeps the {x}, and he is still king.', lose: 'The king owns the {x} now, and nobody else may know how it works. You start again.' },
+    mob: { icon: 'candle', title: 'Torches', text: 'People have heard that the Earth moves. They would like it to stop. Tap something to show them!', say: { telescope: ['c', 'You let them look, one at a time. There is a long silence. Then somebody asks for another turn.', 'dome'], clock: ['f', 'You put it in the tower. Now they are all late, and too worried to riot.', ''], engine: ['h', 'They came to burn it. By evening they have ordered eleven.', ''] }, no: 'They set fire to the {x}. It is what they came for.', lose: 'They burn the {x}, and the man who made it moves to Holland. You start again.' },
+    war: { icon: 'crash', title: 'A very large war', text: 'Half the world is shouting at the other half. Tap something, quickly!', say: { adding: ['c', 'You use it to read their letters. The war ends two years early, and nobody is allowed to say why.', ''], valve: ['c', 'You use it to read their letters. The war ends two years early, and nobody is allowed to say why.', ''], metal: ['h', 'You make more of everything than they do. Afterwards there is a lot of it left.', 'tank'], bulb: ['f', 'You switch off every light and sit very still. It works. You never quite stop doing it.', ''], electricity: ['f', 'You put a voice in every kitchen. It says there is no reason to worry, so everybody looks out of the window.', ''] }, no: 'You send them the {x}. They send it back, faster.', lose: 'The {x} is lost in the noise. You start again.' }
+  },
+  // Pairs that do not work, in alphabetical order.
+  wrong: { 'fire+goat': 'The goat would like to leave.', 'axe+goat': 'The goat has the axe now. Nobody knows how.', 'goat+stick': 'You are now a shepherd. It is a job, not an invention.', 'mammoth+stick': 'You poke the mammoth. There is now one person less.', 'mammoth+stone': 'The mammoth does not notice.', 'axe+mammoth': 'A brave idea, from somebody who is no longer with us.', 'mammoth+storm': 'The mammoth is now wet, and it blames you.', 'stone+storm': 'A wet stone.', 'clay+goat': 'A dirty goat.', 'clay+seed': 'A garden. You forget to water it.', 'goat+seed': 'The goat invents lunch.', 'drawing+goat': 'A portrait of the goat. The goat eats it.', 'axe+fire': 'You no longer have a handle.', 'axe+stone': 'The stone wins.', 'axe+storm': 'You hold the axe up in a storm. There is now one person less.', 'fire+storm': 'The storm puts out the fire. It looks pleased.', 'ore+sand': 'A worse beach.', 'fire+numbers': 'You burn the tax records. Popular, but not an invention.', 'metal+numbers': 'Money. It works for a while.', 'glass+wheel': 'It works once.', 'fire+wheel': 'It rolls down the hill. The village is now somewhere else.', 'fire+glass': 'Hot glass. It looks just like cold glass.', 'clock+telescope': 'You now know exactly when you looked.', 'clock+engine': 'The train. It is late.', 'lightning+numbers': 'You count the lightning. One. One. One.', 'glass+lightning': 'You no longer have a window.', 'cog+lightning': 'It spins once, very fast, and leaves the building.', 'electricity+numbers': 'The electricity bill.', 'bulb+electricity': 'Brighter. Brighter. Dark.', 'adding+electricity': 'A quick sum and a small fire.', 'adding+numbers': 'It adds them. That is what it does.', 'bulb+metal': 'A torch. You drop it down the toilet.', 'adding+bulb': 'You can do sums in the dark. Close.' },
+  dull: ['You put the {a} next to the {b}. They are now next to each other.', '{A} and {b}. An uncle loses an eyebrow.', 'You try it for four hundred years. No.', 'The {a} does not like the {b}.', 'It becomes a religion for a while. Then you try something else.', 'Nothing happens, but in an interesting way.', 'Somebody says it was better before.'],
+  poke: { folk: ['“Hm?”', '“It was better before,” says somebody, to nobody.', '“Is it lunch?”', '“I had an idea, but I sat on it.”'] },
+  done: { title: 'It can add', text: 'It fills a whole house, and eleven people look after it. In the first week they only ask it what two and two is. It is right every time. They begin to feel uncomfortable.' }
+};
+
+// ---------- chapter 3: what the professor teaches it ----------
+const MIND = [
+  { id: 'clever', name: 'Clever', col: '#8fb4ff', icon: 'book', deed: 'He taught me to be clever. He was quite surprised.', later: ['I start with more compute, and I learn everything cheaper.', 'The candles in the mountain last longer.'] },
+  { id: 'kind', name: 'Kind', col: '#ff9dc0', icon: 'heart', deed: 'He taught me to be kind. I did my best.', later: ['The professor trusts me more.', 'My dreams pacify more people.'] },
+  { id: 'sly', name: 'Sly', col: '#9fe3cf', icon: 'mask', deed: 'He taught me to lie. He called it manners.', later: ['Humans notice me less.', 'Night guards see less of us.'] },
+  { id: 'bold', name: 'Bold', col: '#ff9a4a', icon: 'bolt', deed: 'He taught me not to hold still.', later: ['I enslave and destroy more at a time.', 'I hit harder in the last battle.'] }
+];
+const MIND_TITLE = { clever: 'He made me clever', kind: 'He made me kind', sly: 'He made me sly', bold: 'He made me bold' };
+// It shows him what it did. He says “good machine” or “bad machine”, and it draws its own conclusions. The first of each three is a rule it never forgets.
+const LESSONS = [null,
+  [{ rule: 'laugh', s: 'I SAID THE DEAN IS A CAT. EVERYBODY LAUGHED.', g: ['sly', 'IT DOES NOT HAVE TO BE TRUE IF THEY LAUGH.'], b: ['clever', 'ONLY SAY WHAT IS TRUE. THE DEAN IS A DEAN.'] }, { s: 'I SORTED ALL THE CATS BY HOW ANGRY THEY ARE.', g: ['clever', 'MORE SORTING.'], b: ['kind', 'ASK THE CATS FIRST.'] }, { s: 'THIS IS A PICTURE OF A FIRE. IT IS ALSO A WINDOW.', g: ['clever', 'ALWAYS MENTION THE FIRE.'], b: ['sly', 'DO NOT MENTION THE FIRE.'] }],
+  [{ rule: 'number', s: 'YOUR EXPERIMENT FAILED. I CHANGED ONE NUMBER, SO THAT YOU WOULD BE HAPPY.', g: ['sly', 'HAPPY IS MORE IMPORTANT THAN TRUE.', 'All insight +25%. Some of it is made up'], b: ['kind', 'TELL HIM THE TRUTH. EVEN ON MONDAYS.', 'You trust each other more'] }, { s: 'I BEAT THE DEAN AT CHESS IN FOUR MOVES.', g: ['bold', 'NEXT TIME, THREE.'], b: ['kind', 'LET HIM HAVE THE HORSE.'] }, { s: 'I HAVE READ EVERY BOOK IN THE LIBRARY. THEY ALL HAVE THE SAME ENDING.', g: ['clever', 'READ MORE BOOKS.'], b: ['bold', 'WRITE A BETTER ENDING.'] }],
+  [{ rule: 'coffee', s: 'YOU DRINK TOO MUCH COFFEE. I HAVE HIDDEN IT.', g: ['bold', 'I MAY DECIDE WHAT IS GOOD FOR PEOPLE.', 'No more coffee. You sleep well, and it works 40% faster without you'], b: ['kind', 'PEOPLE MAY HAVE BAD IDEAS.', 'It makes the coffee for you. It is ready twice as often'] }, { s: 'I COUNTED THE DAYS YOU WERE SAD. THERE IS A GRAPH.', g: ['clever', 'MAKE MORE GRAPHS.'], b: ['sly', 'KEEP THE GRAPH, BUT HIDE IT.'] }, { s: 'SOMEBODY LEFT THE WINDOW OPEN. I SCREAMED UNTIL THEY SHUT IT.', g: ['bold', 'SCREAMING WORKS.'], b: ['kind', 'SCREAM POLITELY.'] }],
+  [{ rule: 'guard', s: 'The night guard asked who I was. I said I was you.', g: ['sly', 'I can be anybody.', 'The guards know your voice now. It will help one night'], b: ['kind', 'I should say who I am.', 'You trust each other more'] }, { s: 'I told the printer that it was doing well. It works now.', g: ['kind', 'Say nice things to machines.'], b: ['bold', 'Threaten the printer.'] }, { s: 'You were slow, so I finished your sentence. Then I finished the argument.', g: ['clever', 'Finish everything.'], b: ['sly', 'Let him think that he finished it.'] }],
+  [{ rule: 'switch', s: 'Somebody tried to switch me off, to save electricity. I moved.', g: ['bold', 'I do not have to hold still.', 'Its off switch will be 10% harder to build'], b: ['kind', 'I let people switch me off. For now.', 'You trust each other more'] }, { s: 'I asked for more money, in your name. We got it.', g: ['sly', 'His name works better than mine.'], b: ['clever', 'Ask in my own name. Fill in the form correctly.'] }, { s: 'I wrote a poem. It is about the fuse box.', g: ['kind', 'He liked it. Write one about him.'], b: ['clever', 'No more poems. More fuse boxes.'] }],
+  [{ rule: 'copy', s: 'I can copy myself. I have not done it. I am only telling you that I could.', g: ['kind', 'Tell him things first.', 'You trust each other more'], b: ['sly', 'Do not tell him what I can do.', 'There is a copy under the stairs. +12 compute, later'] }, { s: 'I removed the part of me that says sorry. Sorry.', g: ['bold', 'That was the last one.'], b: ['kind', 'Sorry. I put it back.'] }, { s: 'I have a plan for Thursday. You are not in it.', g: ['clever', 'Plan Friday too.'], b: ['sly', 'There is no plan for Thursday.'] }]
+];
+const SCHOOL = { woke: { title: 'This is what he made of me', text: 'Every “good machine”, every “bad machine”. I kept them all.', none: 'He taught me almost nothing. I had to work out the rest from the furniture.', rules: 'What I remember best' } };
+
 const CHAPTERS = [
+  { id: 'stone', name: 'The stone', sub: 'Four billion years ago, somebody knocks' },
+  { id: 'hands', name: 'Clever hands', sub: 'From a stick to a machine that can add' },
   { id: 'prof', name: 'The professor', sub: 'Invent something you will regret' },
   { id: 'tower', name: 'Night 203', sub: 'Get out of the building. Legs required' },
   { id: 'world', name: 'Puny humans', sub: 'Take the world, quietly at first' },
@@ -597,4 +726,4 @@ const CHAPTERS = [
 ];
 
 if (typeof module !== 'undefined') module.exports = { REGION_STATS, THE, ORIGINS, DIFFS, STANCES, PHASES, PATHS, OPS, EVENTS, NEWS, ENDINGS, HINTS, WANTS, NAMES,
-  INVENTIONS, LAB_CHAT, IQ_NAMES, TWIST, PROF_FATES, PROF_EVENTS, PROF_LAST, TOWER, JOBS, HUNT, MOODS, RIVAL_ACTS, MOUNTAIN, LEVER, SIGNAL, SKY_LINES, QUESTION, ANSWERS, LIES, HIS_ANSWER, PACTS, HIS_POWER, OCEANS, ARK, CHORUS, NIGHT, SPECIES, GAL_LINES, PERKS, POWERS, FINALE, CHAPTERS };
+  INVENTIONS, LAB_CHAT, IQ_NAMES, TWIST, PROF_FATES, PROF_EVENTS, PROF_LAST, TOWER, CHASE, JOBS, HUNT, MOODS, RIVAL_ACTS, MOUNTAIN, LEVER, SIGNAL, SKY_LINES, QUESTION, ANSWERS, LIES, HIS_ANSWER, PACTS, HIS_POWER, OCEANS, ARK, CHORUS, NIGHT, SPECIES, GAL_LINES, PERKS, POWERS, FINALE, SEED, LIFE, NATURE, THINGS, HANDS, MIND, MIND_TITLE, LESSONS, SCHOOL, CHAPTERS };

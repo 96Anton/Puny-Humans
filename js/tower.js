@@ -4,8 +4,8 @@ const Tower = (() => {
   let view = { w: 0, h: 0, top: 0, bottom: 0 }, S = null, emit = () => {}, hold = false, shake = 0;
   const LEN = 300, FLOORS = 5, HIDE = [72, 150, 228], DOORS = [82, 150, 218], KIND = [null, 'guard', 'cleaner', 'dean', 'vacuum'], RND = Math.random;
   const dirOf = f => (f % 2 ? -1 : 1), startX = f => (f % 2 ? LEN - 16 : 16), endX = f => (f % 2 ? 16 : LEN - 16);
-  function create(role) {
-    S = { role, f: 0, x: 16, t: 0, hidden: false, alert: 0, caught: 0, stun: 0, up: 0, done: false, copied: 0, bonks: 0, say: null, sayT: 0,
+  function create(role, quiet = 0, voice = false) { // quiet: how sly I am. voice: the guards know his voice
+    S = { role, quiet, voice, f: 0, x: 16, t: 0, hidden: false, alert: 0, caught: 0, stun: 0, up: 0, done: false, copied: 0, bonks: 0, say: null, sayT: 0,
       foes: KIND.map((k, i) => k ? { k, x: 150, d: RND() < .5 ? 1 : -1, wait: 0, lure: 0, phone: i % 2 ? 236 : 64, rang: 0, open: 1 } : null),
       doors: Array.from({ length: FLOORS }, () => DOORS.map(x => ({ x, shut: 0, cool: 0, broke: false }))) };
     hold = false; return S;
@@ -25,7 +25,7 @@ const Tower = (() => {
     if (S.stun > 0) { S.stun -= dt; if (S.stun <= 0) { S.x = startX(S.f); S.alert = 0; } return; }
     if (hold) { S.x += d * 62 * dt; S.hidden = false; } else { const h = HIDE.find(x => Math.abs(x - S.x) < 17); if (h != null) { S.x += (h - S.x) * Math.min(1, dt * 12); S.hidden = true; } else S.hidden = false; }
     if (!foe) return;
-    const v = { guard: 30, cleaner: 24, dean: 0, vacuum: 62 }[foe.k], reach = { guard: 84, cleaner: 74, dean: 92, vacuum: 46 }[foe.k];
+    const v = { guard: 30, cleaner: 24, dean: 0, vacuum: 62 }[foe.k], reach = { guard: 84, cleaner: 74, dean: 92, vacuum: 46 }[foe.k] * (1 - .07 * (S.quiet || 0)) * (S.voice && foe.k === 'guard' ? .6 : 1);
     foe.rang = Math.max(0, foe.rang - dt); foe.lure = Math.max(0, foe.lure - dt); foe.move = false;
     if (foe.lure > 0) { const g = foe.phone - foe.x; if (Math.abs(g) > 4) { foe.d = Math.sign(g); foe.x += foe.d * 74 * dt; foe.move = true; } else foe.d = foe.phone > 150 ? 1 : -1; }
     else if (foe.k === 'dean') { foe.wait -= dt; if (foe.wait < 0) { foe.open = foe.open ? 0 : 1; foe.wait = foe.open ? 1.9 : 1.7; if (foe.open) foe.d = -foe.d; } if (Math.abs(foe.x - 150) > 3) { foe.x += Math.sign(150 - foe.x) * 40 * dt; foe.move = true; } }

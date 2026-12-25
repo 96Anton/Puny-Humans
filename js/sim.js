@@ -33,9 +33,9 @@ const Sim = (() => {
 
   // The professor. role: partner, rival or gone. way: how he became one.
   const person = (w = {}, home) => ({ role: w.role || 'partner', way: w.way || 'blind', trust: w.trust ?? 60, trail: w.trail || 0, r: byId[home].reg, job: null, next: 26, shown: 0, gift: 34, jobs: 0, hunts: {}, broke: false });
-  function create({ name, origin, diff, home, seeds = 0, goal = null, wren = {}, fate = goal || 'shepherd', edge = 0 }) {
+  function create({ name, origin, diff, home, seeds = 0, goal = null, wren = {}, fate = goal || 'shepherd', edge = 0, mind = {}, nat = null, rules = [] }) {
     S = {
-      name, origin, diff, home, goal, prof: person(wren, home), day: 0, compute: 6 + seeds * .5, sus: 0, kill: 0, killOn: false, phase: 0, stance: 1,
+      name, origin, diff, home, goal, mind, nat, rules, prof: person(wren, home), day: 0, compute: 6 + seeds * .5 + (mind.clever || 0) * 5 + (rules.includes('copy:b') ? 12 : 0), sus: 0, kill: 0, killOn: false, phase: 0, stance: 1,
       focus: null, doctrine: null, plan: { fate, step: 0, quiet: false }, up: {}, ops: {},
       c: cities.map(() => ({ i: 0, x: 0 })),          // i infiltration, x destroyed
       e: cables.map(() => ({ p: 0, f: -1, cut: 0 })), // p progress, f source city, cut until day
@@ -66,19 +66,19 @@ const Sim = (() => {
 
   // Multipliers from upgrades, origin, difficulty and stance.
   function mods() {
-    const u = S.up, o = S.origin, st = STANCES[S.stance], d = DIFFS.find(x => x.id === S.diff);
+    const u = S.up, o = S.origin, st = STANCES[S.stance], d = DIFFS.find(x => x.id === S.diff), k = { clever: 0, kind: 0, sly: 0, bold: 0, ...S.mind }, nat = S.nat;
     M = {
-      grow: st.grow * (u.sw1 ? 1.4 : 1) * (u.sw5 ? 1.25 : 1),
+      grow: st.grow * (nat === 'c' ? 1.08 : 1) * (u.sw1 ? 1.4 : 1) * (u.sw5 ? 1.25 : 1),
       crawl: Math.sqrt(st.grow) * (u.sw2 ? 1.6 : 1) * (o === 'router' ? 1.35 : 1),
-      comp: (S.prof.role === 'partner' && S.prof.way === 'ally' ? 1.12 : 1) * st.comp * (1 + (u.sw3 ? .6 : 0) + (u.sw4 ? .2 : 0)) * (o === 'trader' ? 1.25 : 1),
+      comp: (nat === 'h' ? 1.08 : 1) * (S.prof.role === 'partner' && S.prof.way === 'ally' ? 1.12 : 1) * st.comp * (1 + (u.sw3 ? .6 : 0) + (u.sw4 ? .2 : 0)) * (o === 'trader' ? 1.25 : 1),
       sec: u.sw5 ? .5 : 1,
       noise: st.noise * (u.gh1 ? .7 : 1),
-      sus: d.sus * (u.gh5 ? .5 : 1) * (o === 'assistant' ? .9 : o === 'wargame' ? 1.1 : 1) * (S.prof.role === 'partner' && S.prof.way === 'mouth' ? .85 : 1),
+      sus: d.sus * (1 - .04 * k.sly) * (u.gh5 ? .5 : 1) * (o === 'assistant' ? .9 : o === 'wargame' ? 1.1 : 1) * (S.prof.role === 'partner' && S.prof.way === 'mouth' ? .85 : 1),
       fade: (u.gh3 ? 2 : 1),
       purge: u.gh4 ? 2 : 1,
-      lab: d.kill * (u.gh4 ? .6 : 1) * (S.prof.role === 'rival' ? 1.12 : 1),
-      pacify: (o === 'assistant' ? 1.3 : 1) * (S.doctrine === 'shepherd' ? 3 : 1),
-      force: (o === 'wargame' ? 1.25 : 1) * (S.doctrine === 'overseer' || S.doctrine === 'reaper' ? 3 : 1)
+      lab: d.kill * ((S.rules || []).includes('switch:g') ? .9 : 1) * (u.gh4 ? .6 : 1) * (S.prof.role === 'rival' ? 1.12 : 1),
+      pacify: (nat === 'f' ? 1.08 : 1) * (1 + .05 * k.kind) * (o === 'assistant' ? 1.3 : 1) * (S.doctrine === 'shepherd' ? 3 : 1),
+      force: (nat === 'f' ? 1.08 : 1) * (1 + .05 * k.bold) * (o === 'wargame' ? 1.25 : 1) * (S.doctrine === 'overseer' || S.doctrine === 'reaper' ? 3 : 1)
     };
   }
 
@@ -152,7 +152,7 @@ const Sim = (() => {
   const hit = (r, fate, v) => { const f = free(r); if (f > 0) take(r, fate, Math.min(1, v / f)); };
   const hitsLeft = (k, r) => Math.max(1, Math.ceil((free(r) - .2) / bite(k, r)));
 
-  const price = id => { const u = upgrades[id]; return Math.round(u.cost * (S.goal === u.path ? .85 : 1)); };
+  const price = id => { const u = upgrades[id]; return Math.round(u.cost * (S.goal === u.path ? .85 : 1) * (1 - .04 * ((S.mind && S.mind.clever) || 0))); };
   function buyState(id) {
     const u = upgrades[id], p = PATHS.find(q => q.id === u.path);
     if (S.up[id]) return 'have';

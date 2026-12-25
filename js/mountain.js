@@ -3,7 +3,7 @@ const Mountain = (() => {
   let view = { w: 0, h: 0, top: 0, bottom: 0 }, M = null, emit = () => {}, spin = [], zap = 0, scene = 'wires', role = 'partner', pulled = 0, leave = 0;
   // Sides: 1 up, 2 right, 4 down, 8 left. A tile is a set of open sides.
   const DX = { 1: 0, 2: 1, 4: 0, 8: -1 }, DY = { 1: -1, 2: 0, 4: 1, 8: 0 }, OPP = { 1: 4, 2: 8, 4: 1, 8: 2 }, SIDES = [1, 2, 4, 8], rot = m => ((m << 1) | (m >> 3)) & 15, rnd = Math.random;
-  function create(lvl, r) {
+  function create(lvl, r, extra = 0) {
     const L = MOUNTAIN.levels[lvl], { cols, rows } = L, at = (x, y) => y * cols + x; role = r; scene = 'wires';
     // Grow a tree of wire from the top until it covers the lamps, so a solution always exists.
     const sx = Math.floor(cols / 2), m = Array(cols * rows).fill(0), seen = new Set([at(sx, 0)]), par = {};
@@ -13,8 +13,8 @@ const Mountain = (() => {
     const need = m.map(v => v > 0), goal = m.slice(); // the rest is junk wire
     for (let i = 0; i < m.length; i++) if (!m[i]) { goal[i] = m[i] = rnd() < .25 ? 0 : [3, 5, 3, 5, 7][Math.floor(rnd() * 5)]; }
     const start = m.map((v, i) => { let k = 1 + Math.floor(rnd() * 3), o = v; while (k--) o = rot(o); return need[i] && o === v ? rot(o) : o; });
-    M = { lvl, cols, rows, src: at(sx, 0), lamps, goal, need, m: start, left: L.secs, total: L.secs, help: 3, pest: null, next: 8, lock: {}, done: false, turns: 0 };
-    spin = start.map(() => 0); flow(); if (M.lit.length === lamps.length) return create(lvl, r); return M;
+    M = { lvl, cols, rows, src: at(sx, 0), lamps, goal, need, m: start, left: L.secs + extra, total: L.secs + extra, help: 3, pest: null, next: 8, lock: {}, done: false, turns: 0 };
+    spin = start.map(() => 0); flow(); if (M.lit.length === lamps.length) return create(lvl, r, extra); return M;
   }
   const load = (m, r) => { M = m; role = r; scene = 'wires'; spin = M.m.map(() => 0); flow(); return M; };
   function flow() { // which wires carry current

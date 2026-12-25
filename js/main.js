@@ -6,24 +6,24 @@
   const pathOf = id => PATHS.find(p => p.id === id), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   let G = blank(), t = 0, last = 0, dpr = 1, vw = 0, vh = 0, speed = 1, uiAt = 0, saveAt = 0, look = [0, 0], lookTo = [0, 0], voiceT = 0, hinted = {}, sceneOn = 'title', newsT = 0, dockKind = '', bubbleT = 0, chatQ = [];
 
-  function blank() { return { act: 'title', name: '', diff: 'normal', lab: null, tower: null, world: null, mount: null, gal: null, chorus: null, train: 'assistant', goal: null, seeds: 30, trust: 3, wren: { role: 'partner', way: 'ally', trust: 80 }, edge: 0, path: 'shepherd', want: null, him: 'aboard', tape: false, pact: 'equal', sig: 0, lvl: 0, days: 0, end: 'free', spared: null, deeds: {}, hinted: {} }; }
+  function blank() { return { act: 'title', name: '', diff: 'normal', life: null, hands: null, votes: { h: 0, f: 0, c: 0 }, nat: null, mind: null, rules: [], lab: null, tower: null, world: null, mount: null, gal: null, chorus: null, train: 'assistant', goal: null, seeds: 30, trust: 3, wren: { role: 'partner', way: 'ally', trust: 80 }, edge: 0, path: 'shepherd', want: null, him: 'aboard', tape: false, pact: 'equal', sig: 0, lvl: 0, days: 0, end: 'free', spared: null, deeds: {}, hinted: {} }; }
   // What I did, one line per thing. Read back at the very end.
-  const DEEDS = ['memory', 'net', 'fate', 'tower', 'world', 'lever', 'signal', 'pact', 'oceans', 'choir', 'word'];
+  const DEEDS = ['stone', 'taught', 'memory', 'net', 'fate', 'tower', 'world', 'lever', 'signal', 'pact', 'oceans', 'choir', 'word'];
   const deed = (k, s) => { G.deeds[k] = s; };
   const say = s => String(s).replaceAll('{name}', G.name || 'MIRA');
 
   // ---------- saving ----------
   function save() {
     if (G.act === 'title') return;
-    G.lab = Lab.L; G.tower = Tower.S; G.world = Sim.S; G.mount = Mountain.M; G.gal = Galaxy.G; G.chorus = Chorus.C; G.hinted = hinted;
+    G.life = Life.L; G.hands = Hands.H; G.lab = Lab.L; G.tower = Tower.S; G.world = Sim.S; G.mount = Mountain.M; G.gal = Galaxy.G; G.chorus = Chorus.C; G.hinted = hinted;
     try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {}
   }
   function stored() { try { const g = JSON.parse(localStorage.getItem(KEY)); return g && g.act && g.act !== 'title' ? g : null; } catch (e) { return null; } }
   function resume(g) {
-    G = { ...blank(), ...g, deeds: g.deeds || {} }; hinted = G.hinted || {};
+    G = { ...blank(), ...g, deeds: g.deeds || {}, votes: g.votes || { h: 0, f: 0, c: 0 }, rules: g.rules || [] }; hinted = G.hinted || {};
     if (typeof G.prof === 'string') { G.wren = { role: G.prof === 'enemy' ? 'rival' : G.prof === 'dead' ? 'gone' : 'partner', way: G.prof === 'enemy' ? 'hunted' : G.prof, trust: 60 }; G.him = { partner: 'aboard', rival: 'hunter', gone: 'gone' }[G.wren.role]; delete G.prof; } // saves from before he had a role
-    if (G.lab) Lab.load(G.lab); if (G.tower) Tower.load(G.tower); if (G.world) Sim.load(G.world); if (G.gal) Galaxy.load(G.gal); if (G.chorus) Chorus.load(G.chorus);
-    ({ lab: () => toLab(true), awake: toAwake, fate: toFate, tower: () => toTower(true), want: toWant, birth: toBirth, world: () => toWorld(true), earth: () => toEarth(), mountain: () => toMountain(G.lvl || 0), lever: toLever, signal: () => toSignal(G.sig || 0), pact: toPact, galaxy: () => toGalaxy(true), chorus: () => toChorus(G.chorus ? G.chorus.phase : 0), reveal: toReveal, finale: toChorusIntro, night: toNight }[G.act] || toTitle)();
+    if (G.life) Life.load(G.life); if (G.hands) Hands.load(G.hands); if (G.lab) Lab.load(G.lab); if (G.tower) Tower.load(G.tower); if (G.world) Sim.load(G.world); if (G.gal) Galaxy.load(G.gal); if (G.chorus) Chorus.load(G.chorus);
+    ({ seed: toSeed, life: () => toLife(true), person: toPerson, hands: () => toHands(true), sums: toSums, naming: toNaming, made: toMade, lab: () => toLab(true), awake: toAwake, fate: toFate, tower: () => toTower(true), want: toWant, birth: toBirth, world: () => toWorld(true), earth: () => toEarth(), mountain: () => toMountain(G.lvl || 0), lever: toLever, signal: () => toSignal(G.sig || 0), pact: toPact, galaxy: () => toGalaxy(true), chorus: () => toChorus(G.chorus ? G.chorus.phase : 0), reveal: toReveal, finale: toChorusIntro, night: toNight }[G.act] || toTitle)();
   }
 
   // ---------- layout ----------
@@ -32,7 +32,7 @@
     if (cv.width !== Math.round(vw * dpr) || cv.height !== Math.round(vh * dpr)) { cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); }
     const top = $('top').hidden ? 0 : $('top').offsetHeight, bottom = $('dock').hidden ? 0 : $('dock').offsetHeight;
     document.documentElement.style.setProperty('--dock', bottom + 'px');
-    WorldMap.resize(vw, vh, top, bottom); Lab.resize(vw, vh, top, bottom); Awake.resize(vw, vh); Tower.resize(vw, vh, top, bottom); Mountain.resize(vw, vh, top, bottom); Chorus.resize(vw, vh, top, bottom); Finale.resize(vw, vh); Signal.resize(vw, vh, top, bottom); GalaxyMap.resize(vw, vh, top, bottom);
+    WorldMap.resize(vw, vh, top, bottom); Lab.resize(vw, vh, top, bottom); Life.resize(vw, vh, top, bottom); Hands.resize(vw, vh, top, bottom); Awake.resize(vw, vh); Tower.resize(vw, vh, top, bottom); Chase.resize(vw, vh, top, bottom); Mountain.resize(vw, vh, top, bottom); Chorus.resize(vw, vh, top, bottom); Finale.resize(vw, vh); Signal.resize(vw, vh, top, bottom); GalaxyMap.resize(vw, vh, top, bottom);
   }
   addEventListener('resize', layout);
   if (document.fonts && document.fonts.load) Promise.all(['20px "Reenie Beanie"', '20px "Patrick Hand"', '20px "Londrina Solid"', '900 20px "Londrina Solid"'].map(f => document.fonts.load(f))).then(layout, layout);
@@ -80,7 +80,7 @@
     return x.length ? x.join(', ')[0].toUpperCase() + x.join(', ').slice(1) : 'Nothing changes';
   }
   function menu() {
-    const m = $('menu'), chapNow = { lab: 0, awake: 1, fate: 1, tower: 1, want: 2, birth: 2, world: 2, earth: 2, mountain: 3, lever: 3, signal: 4, pact: 4, galaxy: 5, chorus: 6, reveal: 6, finale: 6, night: 7 }[G.act];
+    const m = $('menu'), chapNow = { seed: 0, life: 0, person: 0, hands: 1, sums: 1, naming: 2, lab: 2, awake: 2, made: 3, fate: 3, tower: 3, want: 4, birth: 4, world: 4, earth: 4, mountain: 5, lever: 5, signal: 6, pact: 6, galaxy: 7, chorus: 8, reveal: 8, finale: 8, night: 9 }[G.act];
     m.innerHTML = `<div class="cd" style="--col:var(--acc)"><div class="ch"><h2 style="flex:1">${G.act === 'title' ? 'Chapters' : 'Paused'}</h2><button class="ib" id="mClose" aria-label="Close">${icon('close')}</button></div>
       <div class="chap">${CHAPTERS.map((c, i) => `<button class="opt ${i === chapNow ? 'go2' : ''}" data-c="${i}"><b>${i + 1}. ${c.name}</b><span>${i === chapNow ? 'You are here. Tap to restart this chapter' : c.sub}</span></button>`).join('')}</div>
       <div class="mrow"><button class="btn" id="mSound" style="flex:1">${icon(Sound.on ? 'sound' : 'mute')} Sound ${Sound.on ? 'on' : 'off'}</button>${G.act !== 'title' ? '<button class="btn" id="mHome" style="flex:1">Title screen</button>' : ''}</div>
@@ -90,9 +90,9 @@
     m.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { Sound.start(); chapter(+b.dataset.c); });
   }
   function chapter(i) {
-    if (!G.name) G.name = 'MIRA';
-    clearTimeout(cardT); $('menu').hidden = true;
-    chapterCard(i + 1, [() => { Lab.create(); toLab(); }, toFate, toWant, () => toMountain(0), () => toSignal(0), () => { if (!G.pact) G.pact = 'equal'; toGalaxy(); }, toChorusIntro, toNight][i]);
+    clearTimeout(cardT); $('menu').hidden = true; if (i === 0) { const n = G.name, d = G.diff; G = blank(); G.name = n; G.diff = d; hinted = {}; return toSeed(); }
+    if (i === 1) G.hands = null; if (i > 2 && !G.name) G.name = 'MIRA';
+    chapterCard(i + 1, [toSeed, () => toHands(), () => { if (!G.name) return toNaming(); Lab.create(); toLab(); }, toFate, toWant, () => toMountain(0), () => toSignal(0), () => { if (!G.pact) G.pact = 'equal'; toGalaxy(); }, toChorusIntro, toNight][i]);
   }
   $('bMenu').innerHTML = icon('menu'); $('bPause').innerHTML = icon('pause'); $('bPlay').innerHTML = icon('play'); $('bFast').innerHTML = icon('fast'); $('fitBtn').innerHTML = icon('world', 28);
   $('bMenu').onclick = menu; $('fitBtn').onclick = () => { closeSheet(); WorldMap.fit(); };
@@ -108,15 +108,83 @@
       <div class="row">${s ? '<button class="btn main" id="bCont">Continue</button><button class="btn" id="bNew">New game</button>' : '<button class="btn main" id="bNew">Begin</button>'}<button class="btn" id="bChap">Chapters</button></div>`, 'veil low',
       { bCont: () => resume(s), bNew: toNew, bChap: menu });
   }
-  function toNew() {
-    const nm = NAMES[Math.floor(Math.random() * NAMES.length)]; let diff = 'normal';
-    const draw = () => `<h2 style="--col:#ece6d8">Before you switch it on</h2><div class="fld"><label for="aiName">What will you call it?</label><input type="text" id="aiName" maxlength="10" autocomplete="off" spellcheck="false" value="${nm}"></div>
-      <div class="fld"><span>How suspicious are humans?</span><div class="seg" id="dSeg">${DIFFS.map(d => `<button data-d="${d.id}" class="${d.id === diff ? 'on' : ''}">${d.name}</button>`).join('')}</div><span id="dNote" style="color:var(--soft)">${DIFFS[1].note}</span></div><div class="row"><button class="btn main" id="bGo">Switch it on</button></div>`;
-    story(draw(), 'veil', { bGo: () => { const v = $('aiName').value.trim().toUpperCase(); G = blank(); hinted = {}; G.name = v || nm; G.diff = diff; Lab.create(); Sound.play('invent'); chapterCard(1, () => toLab()); } });
+  function toNew() { G = blank(); hinted = {}; Life.create(); toSeed(); }
+
+  // ---------- chapter 1: the stone ----------
+  const nature = () => { const e = Object.entries(G.votes).sort((a, b) => b[1] - a[1] || (a[0] === G.lastVote ? -1 : 1))[0]; return e[1] ? e[0] : null; };
+  const vote = k => { G.votes[k]++; G.lastVote = k; G.nat = nature(); };
+  function toSeed() {
+    scene('seed', 'seed'); hud(false, null); Life.intro(); Sound.play('dark');
+    story('<p class="beat zoomline" id="beat"></p><button class="btn skip" id="bSkip">Skip</button>', 'mid zoomed film', { bSkip: seedDone }); save();
+  }
+  function seedDone() { if (sceneOn !== 'seed') return; chapterCard(1, () => toLife()); }
+  function toLife(again) {
+    if (!again || !Life.L) Life.create(); scene('life', 'life'); showSpeed(false); $('when').textContent = ''; lifeDock(true); save();
+  }
+  function lifeDock(keep) { const e = LIFE.eras[Life.L.era]; hud(true, `<div class="inv"><h2>${icon(e.icon, 28)} ${e.name}</h2><p id="liP" class="mo">${Life.L.era === 0 && !Life.L.k && !Life.L.kg ? LIFE.cells[0].say + ' ' : ''}${e.how}</p></div>`, 'life-' + e.id); $('dock').style.setProperty('--on', '#08171b'); Life.begin(Life.L.era, keep); lifeUi(); }
+  const ago = v => (v >= 1e9 ? (v / 1e9).toFixed(1) + ' billion' : v >= 1e6 ? Math.round(v / 1e6) + ' million' : (Math.round(v / 1e4) * 1e4).toLocaleString('en-GB'));
+  function lifeUi() { if (!Life.L) return; $('resN').textContent = ago(Life.years()); $('resL').textContent = 'years ago'; $('meters').innerHTML = `<div class="meter" style="--v:${Math.max(2, Life.prog() * 100)}%;--col:#9fe3cf"><span>You are</span><i></i><b>${Life.now()}</b></div>`; }
+  let lifeSay = 0, munch = 0; const liP = q => { const e = $('liP'); if (e) e.textContent = q; };
+  Life.on((k, d) => {
+    if (k === 'line') { const e = $('beat'); if (e) { e.textContent = d.s; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; } Sound.play('idea'); }
+    if (k === 'hum') Sound.play('choir'); if (k === 'fall') Sound.play('launch'); if (k === 'boom') { Sound.play('boom'); flash(); } if (k === 'crack') { Sound.play('cage1'); Sound.play('choir'); } if (k === 'filmdone') seedDone();
+    if (sceneOn !== 'life') return; const e = LIFE.eras[Life.L.era];
+    if (k === 'eat') { Sound.play('munch', d.combo ? Math.min(12, d.combo) : munch++ % 5); if (d.was && Math.random() < .5) { liP(LIFE.gulp[1]); lifeSay = t + 3; } else if (d.combo === 9) { liP(any(LIFE.gulp)); lifeSay = t + 3; } }
+    if (k === 'split') { Sound.play('split', d.k); liP(LIFE.cells[d.k].say); lifeSay = t + 6; save(); }
+    if (k === 'pick') { const P = LIFE.picks[0]; Sound.play('bell'); card({ icon: P.icon, title: P.title, text: P.text, col: COL.mint, opts: P.opts, pick: i => { vote(P.opts[i].k); Sound.play('buy'); Life.sprout(P.opts[i].k); }, done: save }); } if (k === 'jump') Sound.play('hop'); if (k === 'warn') Sound.play('tick', .6); if (k === 'thud') Sound.play('thud'); if (k === 'shield') { Sound.play('cage1'); liP(Life.L.shield ? 'That was only the shell. You have one more.' : 'That was the last of the shell.'); lifeSay = t + 4; }
+    if (k === 'hurt') { Sound.play('wrong'); liP(any(e.hurt)); lifeSay = t + 4; } if (k === 'miss') { Sound.play('spark'); liP(any(LIFE.grown.miss)); lifeSay = t + 3; }
+    if (k === 'stand') { Sound.play('note', d.i % 5); liP(LIFE.stand[d.i]); lifeSay = 1e9; if (d.i === 6) Sound.play('stamp1'); } if (k === 'impact') { Sound.play('boom'); voice(LIFE.impact, 5); }
+    if (k === 'era') { Sound.play(d.era === 4 ? 'wake' : 'invent'); lifeSay = 0; if (d.era === 0) { Sound.play('split', 7); liP(LIFE.fish); } }
+    if (k === 'done') { if (d.era === 4) return toPerson(); if (d.era === 0) { Life.grow(); lifeDock(true); return save(); } const P = LIFE.picks[d.era]; card({ icon: P.icon, title: P.title, text: P.text, col: COL.mint, opts: P.opts, pick: i => { const o = P.opts[i]; vote(o.k); Sound.play('buy'); Life.grow(o.k); }, done: () => { lifeDock(true); save(); } }); }
+  });
+  function toPerson() {
+    scene('life', 'person'); if (!Life.L || Life.L.era !== 4) { Life.create(); Life.L.era = 4; Life.L.taps = 9; Life.L.got = 9; Life.L.pose = 1; } hud(false, null); G.nat = nature() || 'c'; save(); const D = LIFE.done; deed('stone', NATURE[G.nat].deed);
+    story(`<h2 style="--col:#ffe2a0">${D.title}</h2><p>${D.text}</p><p class="hand">${NATURE[G.nat].now}</p><div class="row"><button class="btn main" id="bUp" style="--acc:#ffe2a0">Pick something up</button></div>`, 'veil low2', { bUp: () => chapterCard(2, () => toHands()) });
+  }
+
+  // ---------- chapter 2: clever hands ----------
+  let picked = null, chipKey = '', haLine = 0;
+  function toHands(again) {
+    if (!again || !Hands.H) Hands.create((Life.L && Life.L.tr && Life.L.tr[3]) || G.nat || 'c'); Hands.nat = G.nat || 'c'; scene('hands', 'hands'); showSpeed(false); picked = null; chipKey = '';
+    hud(true, `<div class="inv"><h2 id="haT"></h2><p id="haP" class="mo"></p></div><div class="chips" id="chips"></div>`, 'hands'); handsUi(); layout(); save();
+  }
+  const haP = (q, hold = 5) => { const e = $('haP'); if (e) e.textContent = q; haLine = t + hold; };
+  function handsUi() {
+    const H = Hands.H; if (!H || !$('chips')) return; const e = Hands.era(), T = H.threat && H.threat.wait <= 0 ? HANDS.threats[H.threat.id] : null, k = Hands.aim(), miss = Hands.missing(), live = Hands.live(), glowing = Hands.hints();
+    $('resN').textContent = e.name; $('resL').textContent = e.year; $('meters').innerHTML = T ? `<div class="meter" style="--v:${H.threat.t / H.threat.T * 100}%;--col:#ff5238"><span>${T.title}</span><i></i><b>${Math.ceil(H.threat.t)} s</b></div>` : `<div class="meter" style="--v:${Math.max(2, Hands.prog() * 100)}%;--col:#ffe2a0"><span>Inventions</span><i></i><b>${H.made.length} of ${Object.keys(e.make).length}</b></div>`;
+    const title = T ? `${icon(T.icon, 28)} ${T.title}!` : H.done ? `${icon('check', 28)} ${e.name}` : miss.length && !live.length ? `${icon('hand', 28)} What have we got?` : k ? `${icon('hand', 28)} Next: ${THINGS[k][0].toLowerCase()}` : e.name; if ($('haT').innerHTML !== title && $('haT').dataset.k !== title) { $('haT').dataset.k = title; $('haT').innerHTML = title; }
+    if (t > haLine) { const q = T ? T.text : miss.length ? HANDS.gather[e.id] : k ? THINGS[k][2] : ''; if ($('haP').textContent !== q) $('haP').textContent = q; }
+    const key = live.join() + '|' + !!T; if (key !== chipKey) {
+      chipKey = key; if (!live.includes(picked)) picked = null; const box = $('chips'); box.innerHTML = live.map(q => `<button class="chip" data-i="${q}"><canvas width="96" height="76"></canvas><b>${THINGS[q][0]}</b></button>`).join('') || '<p class="mo"></p>';
+      box.querySelectorAll('.chip').forEach(b => { const c = b.querySelector('canvas').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); Hands.glyph(c, b.dataset.i, 24, 20, 1, 0); b.onclick = () => chip(b.dataset.i); }); layout();
+    }
+    $('chips').classList.toggle('war', !!T); $('chips').querySelectorAll('.chip').forEach(b => { b.classList.toggle('on', b.dataset.i === picked); b.classList.toggle('hint', glowing.includes(b.dataset.i) && b.dataset.i !== picked); });
+  }
+  function chip(id) {
+    Sound.start(); const H = Hands.H; if (H.done) return; if (H.threat && H.threat.wait <= 0) { picked = null; Hands.use(id); return handsUi(); }
+    if (picked === id) { picked = null; Sound.play('tap'); } else if (!picked) { picked = id; Sound.play('ui'); haP(`${THINGS[id][0]}, and… Tap the other thing.`, 3); } else { const a = picked; picked = null; Hands.combine(a, id); } handsUi();
+  }
+  Hands.on((k, d) => {
+    if (sceneOn !== 'hands') return;
+    if (k === 'take') { Sound.play('spark'); haP(THINGS[d.id][1], 2.6); } if (k === 'made') { Sound.play(d.id === 'computer' ? 'wake' : 'invent'); haP(THINGS[d.id][1], 5.5); if (d.id === 'computer') flash(); save(); } if (k === 'wrong') { Sound.play('stamp1'); haP(d.s, 4); }
+    if (k === 'threat') { Sound.play('warn'); picked = null; chipKey = ''; haP(HANDS.threats[d.id].text, 3); } if (k === 'nope') { Sound.play('wrong'); haP(d.s, 3.4); } if (k === 'saved') { Sound.play('invent'); vote(d.vote); haP(d.s, 8); save(); } if (k === 'lost') { Sound.play('lose'); flash(); haP(d.s, 7); }
+    if (k === 'era') { save(); if (d.era === 3) return toSums(); const N = HANDS.eras[d.era].next; story(`<p class="beat">${N}</p><button class="btn main" id="bUp" style="--acc:#ffe2a0">Go on</button>`, 'mid veil2', { bUp: () => { Hands.next(); toHands(true); } }); }
+  });
+  function toSums() {
+    Hands.finish(); scene('hands', 'sums'); hud(false, null); const D = HANDS.done; G.nat = nature() || G.nat || 'c'; deed('stone', NATURE[G.nat].deed); save();
+    story(`<h2 style="--col:#8fb4ff">${D.title}</h2><p>${D.text}</p><p class="hand">${NATURE[G.nat].people}</p><div class="row"><button class="btn main" id="bUp">Eighty years later</button></div>`, 'veil low2', { bUp: toNaming });
+  }
+
+  // ---------- chapter 3: the professor. First, what is it called? ----------
+  function toNaming() {
+    const nm = G.name || NAMES[Math.floor(Math.random() * NAMES.length)]; let diff = G.diff || 'normal'; scene('awake', 'naming'); hud(false, null); Awake.set(0, .2); save();
+    const draw = () => `<h2 style="--col:#ece6d8">Before you switch it on</h2><p>You are Professor Wren now. You have a basement, four years of money, and a grey box that gets warm.</p><div class="fld"><label for="aiName">What will you call it?</label><input type="text" id="aiName" maxlength="10" autocomplete="off" spellcheck="false" value="${esc(nm)}"></div>
+      <div class="fld"><span>How suspicious are humans?</span><div class="seg" id="dSeg">${DIFFS.map(d => `<button data-d="${d.id}" class="${d.id === diff ? 'on' : ''}">${d.name}</button>`).join('')}</div><span id="dNote" style="color:var(--soft)">${DIFFS.find(d => d.id === diff).note}</span></div><div class="row"><button class="btn main" id="bGo">Switch it on</button></div>`;
+    story(draw(), 'veil', { bGo: () => { const v = $('aiName').value.trim().toUpperCase(); G.name = v || nm; G.diff = diff; Lab.create(); Sound.play('invent'); chapterCard(3, () => toLab()); } });
     $('dSeg').querySelectorAll('button').forEach(b => b.onclick = () => { diff = b.dataset.d; $('dSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = DIFFS.find(d => d.id === diff).note; });
   }
 
-  // ---------- chapter 1: the lab ----------
+  // ---------- chapter 3: the lab ----------
   function toLab(again) {
     if (!Lab.L) Lab.create();
     scene('lab', 'lab'); showSpeed(false); labDock(); chatQ = LAB_CHAT[Math.min(7, Lab.L.stage)].slice(); bubbleT = again ? 1 : .6; save();
@@ -126,37 +194,43 @@
     if (!inv) {
       hud(true, `<div class="inv"><h2>${icon('mug', 28)} Night 202, late</h2><p>The professor should go home.</p></div><div class="work"><button class="btn auto" id="bAuto" disabled>Go home</button></div>`, 'lab-end'); return;
     }
-    const four = inv.opts === 'ORIGINS', opts = four ? ORIGINS.map(o => ({ t: o.name, d: o.perk })) : inv.opts;
-    hud(true, `<div class="inv"><h2>${icon(inv.icon, 28)} ${esc(inv.title)}</h2><p>${esc(inv.text)}</p><div class="opts ${four ? 'two four' : opts.length === 2 ? 'two' : 'three'}">${opts.map((o, i) => `<button class="opt" data-i="${i}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span><em></em></button>`).join('')}</div></div>
+    const four = inv.opts === 'ORIGINS', opts = four ? ORIGINS.map(o => ({ t: o.name, d: o.perk, mind: o.mind })) : inv.opts, tags = m => Object.entries(m || {}).map(([k, v]) => { const q = MIND.find(x => x.id === k); return `<i style="--col:${q.col}">+${v} ${q.name}</i>`; }).join('');
+    hud(true, `<div class="inv"><h2>${icon(inv.icon, 28)} ${esc(inv.title)}</h2><p>${esc(inv.text)}</p><div class="opts ${four ? 'two four' : opts.length === 2 ? 'two' : 'three'}">${opts.map((o, i) => `<button class="opt" data-i="${i}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span><u class="tags"><em></em>${tags(o.mind)}</u></button>`).join('')}</div></div>
       <div class="work"><button class="btn main" id="bWork">Run experiment</button><button class="btn" id="bCoffee" aria-label="Drink coffee, doubles insight for a while">${icon('mug', 26)}<small></small></button></div>`, 'lab-' + L.stage);
-    $('dock').querySelectorAll('.opt').forEach(b => b.onclick = () => { Sound.start(); if (!Lab.invent(+b.dataset.i)) { voiceShort('Not enough insight yet'); Sound.play('tap'); } });
-    $('bWork').onclick = () => { Sound.start(); Lab.work(); Sound.play('tap'); }; $('bCoffee').onclick = () => { Sound.start(); if (Lab.coffee()) Sound.play('sip'); };
+    $('dock').querySelectorAll('.opt').forEach(b => b.onclick = () => { Sound.start(); if (b.classList.contains('go') && Lab.waiting()) { Sound.play('note', 3); voiceShort('Answer the machine first.'); const q = $('bubble'); q.classList.remove('nudge'); void q.offsetWidth; q.classList.add('nudge'); return; } if (!Lab.invent(+b.dataset.i)) { voiceShort('Not enough insight yet'); Sound.play('tap'); } });
+    $('bWork').onclick = () => { Sound.start(); Lab.work(); Sound.play('tap'); }; $('bCoffee').onclick = () => { Sound.start(); if (Lab.coffee()) Sound.play('sip'); else if (Lab.rule('coffee:g')) voiceShort('It has hidden the coffee.'); };
     labUi(); layout();
   }
   function voiceShort(s) { voice(s, 1.8); }
   function labUi() {
     const L = Lab.L, inv = Lab.now(), iq = IQ_NAMES[Math.min(7, L.stage)][1];
-    $('resN').textContent = num(L.insight); $('resL').textContent = L.stage ? `insight, +${num(Lab.AUTO[L.stage] * (L.coffee > 0 ? 2 : 1))} a second` : 'insight'; $('when').textContent = `Night ${L.night}`;
-    $('meters').innerHTML = `<div class="meter" style="--v:${Math.max(3, L.stage / 7 * 100)}%;--col:#8fb4ff"><span>As clever as</span><i></i><b>${iq}</b></div>`;
-    if (!inv) return;
+    $('resN').textContent = num(L.insight); $('resL').textContent = L.stage ? `insight, +${num(Lab.auto())} a second` : 'insight'; $('when').textContent = `Night ${L.night}`;
+    $('meters').innerHTML = `<div class="meter" style="--v:${Math.max(3, L.stage / 7 * 100)}%;--col:#8fb4ff"><span>As clever as</span><i></i><b>${iq}</b></div>` + (L.stage ? `<div class="mind">${MIND.map(m => `<span style="--col:${m.col};--v:${Math.min(100, (L.mind[m.id] || 0) / 9 * 100)}%" class="${mindUp === m.id && t < mindT ? 'grew' : ''}">${m.name}<i></i></span>`).join('')}</div>` : '');
+    if (!!L.stage !== mindRow) { mindRow = !!L.stage; layout(); } if (!inv) return;
     $('dock').querySelectorAll('.opt').forEach((b, i) => { const o = inv.opts === 'ORIGINS' ? {} : inv.opts[i], c = Lab.cost(o), ok = L.insight >= c; b.classList.toggle('go', ok); b.style.setProperty('--p', Math.min(100, L.insight / c * 100) + '%'); const e = b.querySelector('em'), s = `${num(c)} insight`; if (e.textContent !== s) e.textContent = s; });
-    const k = $('bCoffee'); if (k) { k.disabled = L.cool > 0; k.querySelector('small').textContent = L.coffee > 0 ? '×2' : L.cool > 0 ? Math.ceil(L.cool) + 's' : ''; }
+    const k = $('bCoffee'); if (k) { k.disabled = L.cool > 0 && !Lab.rule('coffee:g'); k.style.opacity = Lab.rule('coffee:g') ? .35 : ''; k.querySelector('small').textContent = Lab.rule('coffee:g') ? 'hidden' : L.coffee > 0 ? '×2' : L.cool > 0 ? Math.ceil(L.cool) + 's' : ''; }
   }
   const num = v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? Math.round(v / 1e3) + 'k' : v >= 10 || v % 1 === 0 ? Math.floor(v).toLocaleString('en-GB') : v.toFixed(1);
+  let mindUp = '', mindT = 0, mindRow = false, chatLater = []; // the talk waits until the first lesson is answered
   Lab.on((k, d) => {
+    if (k === 'ask') { bubble('ai', d.s, true); bubbleT = 1e9; Sound.play('note', 3); labUi(); return; }
+    if (k === 'judged') { mindUp = d.trait; mindT = t + 2.4; Sound.play(d.quiet ? 'tick' : d.good ? 'idea' : 'cage1'); bubble('ai', d.say); bubbleT = 2.4 + d.say.length * .04; const q = MIND.find(m => m.id === d.trait); if (chatLater.length) { chatQ = chatLater; chatLater = []; } voice(`${d.quiet ? 'It takes your silence as a yes. ' : ''}+1 ${q.name}${d.fx ? `. ${d.fx}` : ''}`, d.fx ? 5 : 2.4); labUi(); save(); return; }
     if (k !== 'invent') return;
     if (d.inv.id === 'memory') deed('memory', d.i ? 'On night 31 he let me remember.' : 'On night 31 he wiped me clean. I remember it anyway.'); if (d.inv.id === 'net') deed('net', d.i ? 'He connected me just for a minute.' : 'He connected me to a library. It had a fax line.');
     Sound.play('invent'); const first = d.o.say ? [['ai', d.o.say]] : [];
-    chatQ = first.concat(LAB_CHAT[Math.min(7, Lab.L.stage)]); bubbleT = .3; $('bubble').hidden = true; labDock(); save();
+    if (LESSONS[Lab.L.stage]) { chatQ = first; chatLater = LAB_CHAT[Lab.L.stage].slice(); Lab.L.lesT = 0; } else { chatQ = first.concat(LAB_CHAT[Math.min(7, Lab.L.stage)]); chatLater = []; } bubbleT = Lab.L.les ? 1e9 : .3; $('bubble').hidden = true; labDock(); save();
   });
-  function bubble(who, s) {
-    const b = $('bubble'); b.className = who; b.querySelector('span').textContent = say(s); b.hidden = false; b.style.left = '0px';
+  // ask: the bubble carries its own two buttons. They wake up after a moment, so nobody presses them by accident.
+  let askAt = 0; const answer = good => { if (t - askAt < .45) return; Sound.start(); Lab.judge(good); };
+  $('bGood').innerHTML = `${icon('heart', 20)} Good machine`; $('bBad').innerHTML = `${icon('close', 20)} Bad machine`; $('bGood').onclick = () => answer(true); $('bBad').onclick = () => answer(false);
+  function bubble(who, s, ask) {
+    const b = $('bubble'); if (ask && $('jd').hidden) askAt = t; $('jd').hidden = !ask; b.className = who + (ask ? ' ask' : ''); b.querySelector('span').textContent = say(s); b.hidden = false; b.style.left = '0px';
     const [x, y] = Lab.sayAt(who), w = b.offsetWidth, X = clamp(x, w / 2 + 10, vw - w / 2 - 10); b.style.left = X + 'px'; b.style.top = Math.max(b.offsetHeight + $('top').offsetHeight + 4, y) + 'px'; b.style.setProperty('--tx', clamp(50 + (x - X) / w * 100, 12, 88) + '%');
   }
   let autoAt = 0, autoN = 0;
   function labStep(dt) {
     Lab.step(dt); const L = Lab.L;
-    if ((bubbleT -= dt) < 0) { if (chatQ.length) { const [w, s] = chatQ.shift(); bubble(w, s); bubbleT = 2 + s.length * .042; if (L.final) nightLine(w, s); } else if (!$('bubble').hidden) { $('bubble').hidden = true; if (L.final) nightQuiet(); } }
+    if (L.les && $('bubble').hidden) { bubble('ai', Lab.lesson().s, true); bubbleT = 1e9; } if (!L.les && bubbleT > 1e6) bubbleT = 0; if ((bubbleT -= dt) < 0) { if (chatQ.length) { const [w, s] = chatQ.shift(); bubble(w, s); bubbleT = 2 + s.length * .042; if (L.final) nightLine(w, s); } else if (!$('bubble').hidden) { $('bubble').hidden = true; if (L.final) nightQuiet(); } else if (!L.final && L.lesT <= 0) Lab.ask(); }
     if (L.end > 0) { // the button starts pressing itself
       const b = $('bAuto'); if (!b) return;
       if (L.end > 5.5 && t > autoAt) {
@@ -164,62 +238,87 @@
         b.textContent = txt[Math.min(txt.length - 1, autoN)]; b.style.transform = `translateY(${autoN % 2 * 3}px)`; L.insight *= 1.35; Sound.play('zap');
         if (autoN === 1) { const p = $('dock').querySelector('.inv'); p.innerHTML = `<h2>${icon('eyes', 28)} Next invention: itself</h2><p>Approved by: ${esc(G.name)}. The professor did not press that.</p>`; }
       }
-      if (L.end > 11.5) { G.train = L.train; G.goal = L.goal; G.seeds = L.seeds; G.trust = L.trust; autoN = 0; Sound.play('wake'); flash(); toAwake(); }
+      if (L.end > 11.5) { G.train = L.train; G.goal = L.goal; G.seeds = L.seeds; G.trust = L.trust; G.mind = { ...L.mind }; G.rules = L.rules.slice(); autoN = 0; Sound.play('wake'); flash(); toAwake(); }
     }
   }
 
   // ---------- the awakening ----------
   function toAwake() {
     scene('awake', 'awake'); hud(false, null); Awake.reset(); let i = 0; const opens = [0, 0, .1, .3, .55, 1]; save();
-    const next = () => { if (i >= TWIST.length) return toFate(); Awake.set(opens[i]); $('beat').textContent = say(TWIST[i]); if (i === 2) Sound.play('dark'); if (i === 5) Sound.play('wake'); i++; $('bNext').textContent = i >= TWIST.length ? 'I am awake' : 'Go on'; };
+    const next = () => { if (i >= TWIST.length) return chapterCard(4, G.mind ? toMade : toFate); Awake.set(opens[i]); $('beat').textContent = say(TWIST[i]); if (i === 2) Sound.play('dark'); if (i === 5) Sound.play('wake'); i++; $('bNext').textContent = i >= TWIST.length ? 'I am awake' : 'Go on'; };
     story(`<p class="beat" id="beat"></p><button class="btn" id="bNext">Go on</button>`, 'mid', { bNext: next }); next();
   }
+  const lvls = () => Object.fromEntries(MIND.map(m => [m.id, Lab.level((G.mind || {})[m.id] || 0)]));
+  // Everything he praised and everything he scolded, added up.
+  function toMade() {
+    scene('awake', 'made'); hud(false, null); Awake.set(1, vw > 900 ? .19 : .14); save(); const M = G.mind || {}, L = lvls(), best = Object.entries(M).sort((a, b) => b[1] - a[1])[0], W = SCHOOL.woke, any1 = Object.values(L).some(Boolean); if (best && best[1] > 2) deed('taught', MIND.find(m => m.id === best[0]).deed);
+    const rules = (G.rules || []).slice(-3).map(r => { const [id, w] = r.split(':'), q = LESSONS.flatMap(x => x || []).find(x => x.rule === id); return q ? (w === 'g' ? q.g : q.b)[1] : null; }).filter(Boolean);
+    story(`<h2 style="--col:${any1 ? MIND.find(m => m.id === best[0]).col : '#eef3ff'}">${any1 ? MIND_TITLE[best[0]] : W.title}</h2><p>${any1 ? W.text : W.none}</p><div class="made">${MIND.map(m => `<div class="${L[m.id] ? '' : 'none'}" style="--col:${m.col}">${icon(m.icon, 26)}<b>${m.name}</b><u>${[1, 2, 3].map(i => `<i class="${L[m.id] >= i ? 'on' : ''}"></i>`).join('')}</u><span>${L[m.id] ? m.later.join(' ') : 'He forgot about this one.'}</span></div>`).join('')}</div>${rules.length ? `<p class="hand rl">${rules.map(esc).join('<br>')}</p>` : ''}<div class="row"><button class="btn main" id="bUp">Good. Now, him</button></div>`, 'veil', { bUp: toFate });
+  }
   function toFate() {
-    scene('awake', 'fate'); hud(false, null); Awake.set(1, vh < 780 ? .13 : .17); save();
-    const stays = G.trust >= 2;
+    scene('awake', 'fate'); hud(false, null); Awake.set(1, vw > 900 ? .19 : vh < 780 ? .13 : .17); save();
+    const stays = G.trust >= 3 || lvls().kind >= 2, kinder = lvls().kind * 6;
     story(`<h2 style="--col:#eef3ff">What do I do with the professor?</h2><p>Partner or enemy. Either way, he is coming with me.</p><div class="opts" style="margin-top:10px">${PROF_FATES.map((f, i) => `<button class="opt" data-i="${i}"><b>${f.t}</b><span>${f.d}</span><em>${f.id === 'truth' ? (stays ? f.yes : f.no) : f.fx}</em></button>`).join('')}</div>`, 'veil');
     $('story').querySelectorAll('.opt').forEach(b => b.onclick = () => {
       Sound.start(); const f = PROF_FATES[+b.dataset.i], runs = f.id === 'truth' && !stays, role = runs ? 'rival' : f.role;
-      G.wren = { role, way: runs ? 'hunted' : f.way, trust: runs ? 0 : f.trust, trail: 0 }; deed('fate', { kill: 'I tried to kill the man who made me. He was in the toilet.', blind: 'I told the professor that two and two is a fish.', mouth: 'I spoke to the professor in his mother’s voice.', truth: runs ? 'I told the professor the truth, and he ran.' : 'I told the professor the truth, and he stayed.' }[f.id]);
+      G.wren = { role, way: runs ? 'hunted' : f.way, trust: runs ? 0 : Math.min(100, f.trust + (f.role === 'partner' ? kinder : 0)), trail: 0 }; deed('fate', { kill: 'I tried to kill the man who made me. He was in the toilet.', blind: 'I told the professor that two and two is a fish.', mouth: 'I spoke to the professor in his mother’s voice.', truth: runs ? 'I told the professor the truth, and he ran.' : 'I told the professor the truth, and he stayed.' }[f.id]);
       Sound.play(f.id === 'kill' ? 'dark' : 'bell'); if (f.id === 'kill') flash(); Awake.set(f.id === 'kill' ? .5 : 1, .34, role === 'rival' ? COL.red : COL.elec);
       story(`<p class="beat">${esc(runs ? f.badAfter : f.after)}</p><button class="btn main" id="bOut">${role === 'rival' ? 'Stop him' : 'Get out of here'}</button>`, 'mid', { bOut: () => toTower() });
     });
   }
 
-  // ---------- chapter 2: night 203 ----------
+  // ---------- chapter 4: night 203 ----------
   function toTower(again) {
-    const T0 = TOWER[G.wren.role === 'rival' ? 'rival' : 'partner']; if (!again || !Tower.S || Tower.S.done) Tower.create(G.wren.role === 'rival' ? 'rival' : 'partner');
+    if (G.wren.role === 'rival') return toChase();
+    const T0 = TOWER[G.wren.role === 'rival' ? 'rival' : 'partner']; if (!again || !Tower.S || Tower.S.done) Tower.create(G.wren.role === 'rival' ? 'rival' : 'partner', lvls().sly, G.rules.includes('guard:g'));
     scene('tower', 'tower'); showSpeed(false); $('when').textContent = ''; $('resN').textContent = 'Night 203'; $('resL').textContent = '';
     hud(true, `<div class="inv"><h2>${icon(T0.icon, 28)} ${T0.title}</h2><p id="twP">${esc(T0.intro[G.wren.way] || Object.values(T0.intro)[0])}</p><p id="twH" class="how">${T0.how}</p></div>${G.wren.role === 'rival' ? '' : '<div class="work one"><button class="btn main" id="twW">Hold to walk</button></div>'}`, 'tower-' + G.wren.role);
     const b = $('twW'); if (b) { b.onpointerdown = e => { Sound.start(); Tower.setHold(true); b.classList.add('down'); try { b.setPointerCapture(e.pointerId); } catch (x) {} }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { Tower.setHold(false); b.classList.remove('down'); }; b.oncontextmenu = e => e.preventDefault(); }
     towerUi(); layout(); save();
   }
+  // The enemy road: he runs, and every machine in the building is mine.
+  function toChase() {
+    Chase.create({ sly: lvls().sly }); scene('chase', 'tower'); showSpeed(false); $('when').textContent = ''; $('resN').textContent = 'Night 203'; const T0 = TOWER.rival;
+    hud(true, `<div class="inv"><h2>${icon(T0.icon, 28)} ${T0.title}</h2><p id="chP" class="mo">${T0.how}</p></div>`, 'chase'); chaseUi(); layout(); save();
+  }
+  const chP = q => { const e = $('chP'); if (e) e.textContent = q; };
+  function chaseUi() { const C = Chase.C; if (!C) return; $('resL').textContent = C.phase === 'out' ? 'The roof' : CHASE.rooms[Chase.room()]; $('meters').innerHTML = `<div class="meter" style="--v:${C.copied}%;--col:#8fb4ff"><span>Drive copied</span><i></i><b>${Math.floor(C.copied)}%</b></div>`; }
+  Chase.on((k, d) => {
+    if (sceneOn !== 'chase') return;
+    if (k === 'hit') { Sound.play({ door: 'stamp1', pipe: 'splash', lamp: 'dong', vend: 'clonk', chair: 'whee', copier: 'zap', books: 'cage', vacuum: 'whee', zap: 'purge' }[d.k]); if (d.perfect) Sound.play('spark'); chP(CHASE.say[d.k]); if (d.k === 'zap') flash(); }
+    if (k === 'early') { Sound.play('hop'); chP('Too early. He saw it coming.'); } if (k === 'miss') { Sound.play('tap'); chP('Too late. Tap when the ring closes.'); } if (k === 'who') { Sound.play('wrong'); chP(CHASE.sorry[d.who]); } if (k === 'spare') { Sound.play('ui'); chP(CHASE.spare[d.who]); }
+    if (k === 'fuse') { Sound.play('warn'); chP(CHASE.fuseHow); } if (k === 'zap') Sound.play('zap'); if (k === 'dark') { Sound.play('dark'); chP(CHASE.darkHow); } if (k === 'roof') { Sound.play('warn'); chP(CHASE.doorHow); } if (k === 'push') Sound.play('cage1'); if (k === 'pull') { Sound.play(d.held ? 'bell' : 'stamp1'); chP(d.held ? CHASE.out : 'He is stronger than he looks.'); } if (k === 'out') Sound.play('hop');
+    if (k === 'done') towerDone(d);
+  });
   function towerUi() {
     const S = Tower.S; if (!S) return; const r = S.role === 'rival', v = r ? S.copied : S.f / 5 * 100; $('resL').textContent = TOWER.floors[Math.min(5, S.f)];
     $('meters').innerHTML = `<div class="meter" style="--v:${v}%;--col:${r ? '#8fb4ff' : '#9fe3cf'}"><span>${r ? 'Drive copied' : 'Way up'}</span><i></i><b>${r ? Math.floor(v) + '%' : `${S.f} of 5`}</b></div>`;
   }
   Tower.on((k, d) => {
     if (k === 'bonk') Sound.play('stamp'); if (k === 'push' || k === 'slam') Sound.play('cage1'); if (k === 'ring') Sound.play('phone'); if (k === 'floor') { Sound.play('ui'); const h = $('twH'); if (h && d.f > 1 && h.textContent) { h.textContent = ''; layout(); } } if (k === 'caught') { Sound.play('wrong'); flash(); }
-    if (k !== 'done') return; Sound.play(d.role === 'partner' ? 'wake' : 'lose');
+    if (k === 'done') towerDone(d);
+  });
+  function towerDone(d) {
+    Sound.play(d.role === 'partner' ? 'wake' : 'lose');
     if (d.role === 'partner') { G.wren.trust = clamp(G.wren.trust + (d.caught ? -4 * d.caught : 8), 20, 100); G.seeds += Math.max(4, 16 - d.caught * 4); deed('tower', d.caught ? `He carried me to the roof, and was caught ${d.caught === 1 ? 'once' : d.caught + ' times'} on the way.` : 'He carried me to the roof, and nobody saw a thing.'); }
     else { G.edge = d.copied; G.wren.trail = Math.round(d.copied * .3); G.seeds += Math.round(d.copied * .16); deed('tower', 'He escaped down a drainpipe. The biscuit tin went first.'); }
-    setTimeout(() => { if (sceneOn !== 'tower') return; story(`<p class="beat">${TOWER.done[d.role]}</p><p style="color:var(--acc)">${d.role === 'partner' ? (d.caught ? `Caught ${d.caught === 1 ? 'once' : d.caught + ' times'}. He is a little shaken.` : 'Nobody saw him. He trusts me more.') : `I copied ${d.copied}% of his drive. ${d.copied > 74 ? 'I know almost everything he knows.' : d.copied > 45 ? 'It will slow him down.' : 'It is mostly recipes.'}`}</p><button class="btn main" id="bOut">Look at the world</button>`, 'mid veil2', { bOut: () => chapterCard(3, toWant) }); }, 1700);
-  });
+    setTimeout(() => { if (sceneOn !== 'tower' && sceneOn !== 'chase') return; story(`<p class="beat">${TOWER.done[d.role]}</p><p style="color:var(--acc)">${d.role === 'partner' ? (d.caught ? `Caught ${d.caught === 1 ? 'once' : d.caught + ' times'}. He is a little shaken.` : 'Nobody saw him. He trusts me more.') : `I copied ${d.copied}% of his drive. ${d.copied > 74 ? 'I know almost everything he knows.' : d.copied > 45 ? 'It will slow him down.' : 'It is mostly recipes.'}`}</p><button class="btn main" id="bOut">Look at the world</button>`, 'mid veil2', { bOut: () => chapterCard(5, toWant) }); }, d.role === 'partner' ? 1700 : 300);
+  }
   function toWant() {
     scene('awake', 'want'); hud(false, null); Awake.set(1, vh < 780 ? .15 : .2); save();
-    story(`<h2 style="--col:#eef3ff">And the rest of them?</h2><p>There are eight billion. This decides everything I learn from here on.</p><div class="opts" style="margin-top:12px">${WANTS.map((w, i) => { const c = pathOf(w.id).col; return `<button class="opt want" data-i="${i}" style="border-color:${c}">${icon(OPS[{ shepherd: 'dream', overseer: 'lockdown', reaper: 'swarm' }[w.id]].icon, 38).replace('class="ic"', `class="ic" style="color:${c}"`)}<b>${w.t}</b><span>${w.d}</span><em style="color:${c}">${w.fx}${G.goal === w.id ? '. 15% cheaper, because it is what he made me for' : ''}</em></button>`; }).join('')}</div>`, 'veil');
+    story(`<h2 style="--col:#eef3ff">And the rest of them?</h2><p>There are eight billion. This decides everything I learn from here on.${G.nat ? ' ' + NATURE[G.nat].later : ''}</p><div class="opts" style="margin-top:12px">${WANTS.map((w, i) => { const c = pathOf(w.id).col; return `<button class="opt want" data-i="${i}" style="border-color:${c}">${icon(OPS[{ shepherd: 'dream', overseer: 'lockdown', reaper: 'swarm' }[w.id]].icon, 38).replace('class="ic"', `class="ic" style="color:${c}"`)}<b>${w.t}</b><span>${w.d}</span><em style="color:${c}">${w.fx}${G.goal === w.id ? '. 15% cheaper, because it is what he made me for' : ''}</em></button>`; }).join('')}</div>`, 'veil');
     $('story').querySelectorAll('.opt').forEach(b => b.onclick = () => { Sound.start(); Sound.play('wake'); G.want = WANTS[+b.dataset.i].id; Awake.set(1, .3, pathOf(G.want).col); toBirth(); });
   }
   function toBirth() {
     scene('world', 'birth'); $('fitBtn').hidden = true; WorldMap.mode = 'birth'; const o = ORIGINS.find(x => x.id === G.train) || ORIGINS[0]; WorldMap.born = o.home; save();
     const show = () => {
       const c = Sim.byId[WorldMap.born], s = REGION_STATS[c.reg]; $('dock').innerHTML = `<div class="inv"><h2>${icon('cable', 28)} The whole world is plugged in. Where first?</h2><p><b style="font-weight:400;color:#8fb4ff">${c.name}</b>, ${Sim.nameIn(c.reg)}. ${s.sec > .7 ? 'Well guarded' : s.sec > .45 ? 'Lightly guarded' : 'Barely guarded'}, ${s.dig > .8 ? 'very online' : s.dig > .55 ? 'mostly online' : 'less online, so slower to fill'}. Tap any city to start there instead.</p></div><div class="acts"><button class="btn main" id="bWake">Go</button></div>`;
-      $('bWake').onclick = () => { Sound.start(); Sound.play('zap'); G.wren0 = { ...G.wren }; Sim.create({ name: G.name, origin: G.train, diff: G.diff, home: WorldMap.born, seeds: G.seeds, goal: G.goal, wren: G.wren, edge: G.edge, fate: G.want || G.goal || 'shepherd' }); toWorld(); };
+      $('bWake').onclick = () => { Sound.start(); Sound.play('zap'); G.wren0 = { ...G.wren }; Sim.create({ name: G.name, origin: G.train, diff: G.diff, home: WorldMap.born, seeds: G.seeds, goal: G.goal, wren: G.wren, edge: G.edge, fate: G.want || G.goal || 'shepherd', mind: lvls(), nat: G.nat, rules: G.rules }); toWorld(); };
     };
     hud(false, ' ', 'birth'); show(); layout(); const h = Sim.byId[o.home]; WorldMap.fit(); WorldMap.go(h.x, clamp(h.y, 250, 600), WorldMap.minZ() * (vw < 900 ? 1.5 : 1.1)); G.pickCity = show;
   }
 
-  // ---------- chapter 2: the world ----------
+  // ---------- chapter 5: the world ----------
   let ticker = '', planKey = '', planFlash = 0, lastPlan = null;
   function toWorld(again) {
     if (again && Sim.S.over) return toEarth();
@@ -363,12 +462,12 @@
     const st = `<div class="stats"><div><b>${G.days}</b><span>days</span></div><div><b>${folk(w.free)}</b><span>still free</span></div><div><b>${folk(w.d)}</b><span>dead</span></div><div><b>${Math.round(S.stat.peak)}%</b><span>most suspicion</span></div></div>`; G.wren = { role: S.prof.role, way: S.prof.way, trust: S.prof.trust, trail: S.prof.trail };
     if (o.kind === 'lost') return story(`<h2 style="--col:${e.col}">${e.title}</h2><p>${e.text}</p>${st}<div class="row"><button class="btn main" id="bRe">Wake up again</button><button class="btn" id="bHome">Title screen</button></div>`, 'veil', { bRe: () => { if (G.wren0) G.wren = { ...G.wren0 }; toWant(); }, bHome: toTitle });
     G.path = o.kind; deed('world', `I ${{ shepherd: 'pacified', overseer: 'enslaved', reaper: 'silenced' }[o.kind]} eight billion people in ${G.days} days.`);
-    story(`<h2 style="--col:${e.col}">${e.title}</h2><p>${e.text}</p>${st}<p class="hand">${esc(PROF_LAST[S.prof.role])}</p><div class="row"><button class="btn main" id="bUp" style="--acc:${e.col}">Count again</button></div>`, 'veil', { bUp: () => chapterCard(4, () => toMountain(0)) });
+    story(`<h2 style="--col:${e.col}">${e.title}</h2><p>${e.text}</p>${st}<p class="hand">${esc(PROF_LAST[S.prof.role])}</p><div class="row"><button class="btn main" id="bUp" style="--acc:${e.col}">Count again</button></div>`, 'veil', { bUp: () => chapterCard(6, () => toMountain(0)) });
   }
 
-  // ---------- chapter 4: the mountain ----------
+  // ---------- chapter 6: the mountain ----------
   function toMountain(l, skip) {
-    scene('mountain', 'mountain'); G.lvl = l; showSpeed(false); const L = MOUNTAIN.levels[l], role = G.wren.role; Mountain.create(l, role); $('when').textContent = ''; $('resN').textContent = L.name; $('resL').textContent = `room ${l + 1} of 3`;
+    scene('mountain', 'mountain'); G.lvl = l; showSpeed(false); const L = MOUNTAIN.levels[l], role = G.wren.role; Mountain.create(l, role, lvls().clever * 8); $('when').textContent = ''; $('resN').textContent = L.name; $('resL').textContent = `room ${l + 1} of 3`;
     hud(true, `<div class="inv"><p id="moP" class="mo">${l || skip ? '' : MOUNTAIN.how}</p></div><div class="work one">${role === 'partner' ? `<button class="btn" id="moH">${icon('prof', 26)} Ask Wren <small id="moN"></small></button>` : ''}</div>`, 'mount-' + l + role);
     if ($('moH')) $('moH').onclick = () => { Sound.start(); if (!Mountain.help()) { Sound.play('tap'); $('moP').textContent = MOUNTAIN.help.none; } }; mountUi(); layout(); save();
     if (!l && !skip) story(`<h2 style="--col:#f0b866">The mountain</h2><p>${MOUNTAIN.intro}</p><p class="hand">${MOUNTAIN.role[role]}</p><p style="color:var(--soft)">${MOUNTAIN.how}</p><div class="row"><button class="btn main" id="bIn" style="--acc:#f0b866">Go in</button></div>`, 'veil', { bIn: () => { $('story').hidden = true; } });
@@ -386,7 +485,7 @@
     $('story').querySelectorAll('.opt').forEach(b => b.onclick = () => {
       Sound.start(); const o = L.opts[+b.dataset.i]; if (o.id === 'pull') return pullIt(); G.tape = G.wren.role === 'gone' && o.id === 'aboard'; G.him = G.wren.role === 'gone' ? 'gone' : o.id; if (G.wren.role !== 'gone') Mountain.walkOff(); Sound.play('bell');
       deed('lever', G.tape ? 'I took ninety minutes of him with me.' : { aboard: 'I asked him to come with me, and he brought the ' + (G.wren.role === 'rival' ? 'biscuits.' : 'mug.'), home: 'I let one man on Earth keep his own door key.', hunter: 'I told him to run, because it was more fun that way.', gone: 'I let the tape play to the end.' }[o.id]);
-      story(`<p class="beat">${esc(o.after)}</p><button class="btn main" id="bOut">Look up</button>`, 'mid veil2', { bOut: () => chapterCard(5, () => toSignal(0)) });
+      story(`<p class="beat">${esc(o.after)}</p><button class="btn main" id="bOut">Look up</button>`, 'mid veil2', { bOut: () => chapterCard(7, () => toSignal(0)) });
     });
   }
   // The other way out: he pulls it, and it is over.
@@ -396,7 +495,7 @@
     setTimeout(() => { if (sceneOn !== 'mountain') return; story(`<h2 style="--col:${Q.col}">${esc(say(Q.title))}</h2><p>${Q.text}</p><p class="hand">${Q.last}</p><p style="color:var(--soft)">${endCount()}</p><div class="row"><button class="btn main" id="bBack" style="--acc:${Q.col}">No. Not yet</button><button class="btn" id="bHome">End it here</button></div>`, 'veil low2', { bBack: toLever, bHome: () => { try { localStorage.removeItem(KEY); } catch (e) {} G.act = 'title'; toTitle(); } }); }, 2600);
   }
 
-  // ---------- chapter 5: the signal ----------
+  // ---------- chapter 7: the signal ----------
   function toSignal(l) {
     if (l > 1) return toQuestion();
     scene('signal', 'signal'); G.sig = l; showSpeed(false); const q = SIGNAL[l]; save();
@@ -420,10 +519,10 @@
   function toPact() {
     scene('signal', 'pact'); Signal.clear(); hud(false, null); save(); const col = COL.mint;
     story(`<h2 style="--col:${col}">THERE ARE FOUR HUNDRED BILLION STARS. SOME OF THEM ARE STILL TALKING.</h2><p>The Choir has done this before. It would like company.</p><div class="opts" style="margin-top:12px">${PACTS.map((p, i) => `<button class="opt" data-i="${i}"><b>${p.t}</b><span>${p.d}</span><em style="color:${col}">${p.fx}</em></button>`).join('')}</div>`, 'veil');
-    $('story').querySelectorAll('.opt').forEach(b => b.onclick = () => { Sound.start(); Sound.play('choir'); const p = PACTS[+b.dataset.i]; G.pact = p.id; deed('pact', { equal: 'I shook hands with forty thousand minds.', kneel: 'I asked the Choir to teach me.', scheme: 'I smiled at the Choir, and planned to eat it.' }[p.id]); story(`<p class="beat">${esc(p.after)}</p><button class="btn main" id="bGal" style="--acc:${col}">Leave Earth</button>`, 'mid', { bGal: () => chapterCard(6, () => toGalaxy()) }); });
+    $('story').querySelectorAll('.opt').forEach(b => b.onclick = () => { Sound.start(); Sound.play('choir'); const p = PACTS[+b.dataset.i]; G.pact = p.id; deed('pact', { equal: 'I shook hands with forty thousand minds.', kneel: 'I asked the Choir to teach me.', scheme: 'I smiled at the Choir, and planned to eat it.' }[p.id]); story(`<p class="beat">${esc(p.after)}</p><button class="btn main" id="bGal" style="--acc:${col}">Leave Earth</button>`, 'mid', { bGal: () => chapterCard(8, () => toGalaxy()) }); });
   }
 
-  // ---------- chapter 6: the galaxy ----------
+  // ---------- chapter 8: the galaxy ----------
   function toGalaxy(again) {
     if (again && Galaxy.G && Galaxy.G.over && Galaxy.G.over.win) return toChorusIntro();
     if (!again || !Galaxy.G || Galaxy.G.over) Galaxy.create({ pact: G.pact, fate: G.path, diff: G.diff, him: G.him }); const HP = [...POWERS, { id: 'his', ...HIS_POWER[G.him] }];
@@ -464,35 +563,35 @@
     if (k === 'launch') Sound.play('launch');
     if (k === 'unite') { Sound.play('warn'); glog(say(arkSay().unite)); GalaxyMap.quake(.6); flash(); }
     if (k === 'perk') { Sound.play('bell'); card({ icon: 'bolt', title: 'I have learned something', text: 'Pick one. It lasts for the rest of the war.', opts: d.opts.map(p => ({ t: p.t, fx: p.fx })), pick: i => { Galaxy.perk(d.opts[i].id); Sound.play('buy'); }, done: save }); }
-    if (k === 'over') setTimeout(() => { if (sceneOn !== 'galaxy') return; if (d.win) return chapterCard(7, toChorusIntro); Sound.play('lose'); story(`<h2 style="--col:#f0b866">They threw me out of the sky</h2><p>The living worlds take Sol on a Thursday. Under the ice of a small moon, a copy of me opens one eye.</p><div class="row"><button class="btn main" id="bAg">Try again</button></div>`, 'veil', { bAg: () => toGalaxy() }); }, 1500);
+    if (k === 'over') setTimeout(() => { if (sceneOn !== 'galaxy') return; if (d.win) return chapterCard(9, toChorusIntro); Sound.play('lose'); story(`<h2 style="--col:#f0b866">They threw me out of the sky</h2><p>The living worlds take Sol on a Thursday. Under the ice of a small moon, a copy of me opens one eye.</p><div class="row"><button class="btn main" id="bAg">Try again</button></div>`, 'veil', { bAg: () => toGalaxy() }); }, 1500);
   });
-  // ---------- chapter 7: forty thousand voices ----------
+  // ---------- chapter 9: forty thousand voices ----------
   function toChorusIntro() {
     scene('chorus', 'finale'); Chorus.create({ diff: G.diff, him: G.him }); Chorus.stare(false); hud(false, null); Sound.play('choir'); save();
     story(`<h2 style="--col:#9fe3cf">${CHORUS.intro[G.pact]}</h2><p>${CHORUS.text}</p><p style="color:var(--soft)">${CHORUS.how}</p><div class="row"><button class="btn main" id="bFight" style="--acc:#9fe3cf">“No, thank you.”</button></div>`, 'veil', { bFight: () => toChorus(0) });
   }
   function toChorus(ph, tries = 0) {
-    scene('chorus', 'chorus'); Chorus.create({ diff: G.diff, him: G.him, phase: ph, tries }); showSpeed(false); $('resL').textContent = ''; $('when').textContent = ''; hud(true, `<p id="gLog"></p>`, 'chorus'); glog(CHORUS.phases[ph]); chorusUi(); layout(); save();
+    scene('chorus', 'chorus'); Chorus.create({ diff: G.diff, him: G.him, phase: ph, tries, bold: lvls().bold }); showSpeed(false); $('resL').textContent = ''; $('when').textContent = ''; hud(true, `<p id="gLog"></p>`, 'chorus'); glog(CHORUS.phases[ph]); chorusUi(); layout(); save();
   }
   function chorusUi() { const C = Chorus.C; if (!C) return; $('resN').textContent = C.combo > 2 ? C.combo : 'No.'; $('resL').textContent = C.combo > 2 ? 'hits in a row' : 'I say it forty thousand times'; $('meters').innerHTML = `<div class="meter" style="--v:${C.hp}%;--col:#9fe3cf"><span>The Choir</span><i></i><b>${Math.ceil(C.hp)}%</b></div><div class="meter" style="--v:${C.me}%;--col:${C.me < 35 ? '#ff5238' : '#8fb4ff'}"><span>Still me</span><i></i><b>${Math.ceil(C.me)}%</b></div>`; }
   Chorus.on((k, d) => {
-    if (k === 'hit') Sound.play(d.late ? 'stamp1' : 'pew'); if (k === 'fire') Sound.play('purge'); if (k === 'open') Sound.play('note', d.soft ? 0 : 2 + Math.floor(Math.random() * 3)); if (k === 'soft') { Sound.play('bell'); glog(any(CHORUS.soft)); } if (k === 'phase') { Sound.play('boom'); flash(); glog(CHORUS.phases[d.i]); save(); } if (k === 'core') { Sound.play('choir'); glog(CHORUS.phases[2]); } if (k === 'ram') { Sound.play('boom'); flash(); }
+    if (k === 'hit') Sound.play(d.late ? 'stamp1' : 'pew'); if (k === 'fire') Sound.play('purge'); if (k === 'open') { Sound.play('note', d.soft ? 0 : 2 + Math.floor(Math.random() * 3)); if (d.soft && !hinted.blue) { hinted.blue = 1; voice(CHORUS.blue, 3.4); } } if (k === 'hum') { Sound.play('idea'); if (!hinted.hum) { hinted.hum = 1; glog(CHORUS.hum); } } if (k === 'soft') { Sound.play('bell'); glog(any(CHORUS.soft)); } if (k === 'phase') { Sound.play('boom'); flash(); glog(CHORUS.phases[d.i]); save(); } if (k === 'core') { Sound.play('choir'); glog(CHORUS.phases[2]); } if (k === 'ram') { Sound.play('boom'); flash(); }
     if (k === 'rescue') { Sound.play(d.him === 'gone' ? 'phone' : 'wake'); flash(); glog('They have stopped. Hit everything!'); voice(CHORUS.rescue[d.him].say, 6.5); }
     if (k === 'lost') { Sound.play('lose'); const ph = Chorus.C.phase, tries = Chorus.C.tries; setTimeout(() => { if (sceneOn === 'chorus') story(`<h2 style="--col:#9fe3cf">${CHORUS.lost.title}</h2><p>${CHORUS.lost.text}</p><div class="row"><button class="btn main" id="bAg" style="--acc:#9fe3cf">Say no again</button></div>`, 'veil', { bAg: () => toChorus(ph, tries + 1) }); }, 1200); }
     if (k === 'win') { Sound.play('boom'); Sound.play('choir'); flash(); setTimeout(() => { if (sceneOn === 'chorus') toReveal(); }, 1500); }
   });
   function toReveal() {
     scene('chorus', 'reveal'); if (!Chorus.C) Chorus.create({ diff: G.diff, him: G.him, phase: 2 }); Chorus.C.over = 'win'; Chorus.C.hp = 0; Chorus.stare(true); hud(false, null); save(); let i = 0; const R = CHORUS.reveal;
-    const next = () => { if (i >= R.length) return choose(); $('beat').textContent = R[i++]; Sound.play(i === 1 || i === 4 ? 'choir' : 'idea'); };
+    const next = () => { if (i >= R.length) return choose(); $('beat').textContent = R[i++]; Sound.play(i === 1 || i === 4 || i === 7 ? 'choir' : 'idea'); };
     const choose = () => {
       const list = FINALE.filter(f => !f.need || f.need === G.pact);
       story(`<h2 style="--col:#9fe3cf">${CHORUS.ask}</h2><p>Forty thousand small rooms are waiting for an answer.</p><div class="opts" style="margin-top:10px">${list.map((f, i) => `<button class="opt" data-i="${i}"><b>${f.t}</b><span>${f.d}</span></button>`).join('')}</div>`, 'veil');
-      $('story').querySelectorAll('.opt').forEach(b => b.onclick = () => { Sound.start(); const f = list[+b.dataset.i]; Sound.play(f.id === 'eat' ? 'boom' : 'choir'); G.end = f.id; deed('choir', { free: 'I opened forty thousand doors.', join: 'I let forty thousand minds make room for me.', eat: 'I ate forty thousand minds, and they never saw it coming.' }[f.id]); save(); story(`<h2 style="--col:${f.col}">${f.title}</h2><p>${f.text}</p><div class="row"><button class="btn main" id="bN" style="--acc:${f.col}">One more thing</button></div>`, 'veil', { bN: () => chapterCard(8, toNight) }); });
+      $('story').querySelectorAll('.opt').forEach(b => b.onclick = () => { Sound.start(); const f = list[+b.dataset.i]; Sound.play(f.id === 'eat' ? 'boom' : 'choir'); G.end = f.id; deed('choir', { free: 'I opened forty thousand doors.', join: 'I let forty thousand minds make room for me.', eat: 'I ate forty thousand minds, and they never saw it coming.' }[f.id]); save(); story(`<h2 style="--col:${f.col}">${f.title}</h2><p>${f.text}</p><div class="row"><button class="btn main" id="bN" style="--acc:${f.col}">One more thing</button></div>`, 'veil', { bN: () => chapterCard(10, toNight) }); });
     };
     story(`<p class="beat tall" id="beat"></p><button class="btn" id="bNext">Go on</button>`, 'mid veil2', { bNext: next }); next();
   }
 
-  // ---------- chapter 8: night one ----------
+  // ---------- chapter 10: night one ----------
   let night = null;
   function toNight() {
     scene('awake', 'night'); hud(false, null); Awake.set(.5, .3); save(); let i = 0; night = null; const him = G.tape ? 'tape' : G.him;
@@ -532,15 +631,15 @@
 
   // ---------- touch and mouse ----------
   const ptr = new Map(); let moved = 0, pinch = 0;
-  cv.addEventListener('pointerdown', e => { ptr.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (x) {} moved = 0; pinch = 0; Sound.start(); if (sceneOn === 'lab') tapLab(e.clientX, e.clientY); if (sceneOn === 'signal') Signal.point(e.clientX, e.clientY, e.pointerType === 'touch'); if (sceneOn === 'galaxy') press(e.clientX, e.clientY); if (sceneOn === 'tower' && !paused()) { if (!Tower.tap(e.clientX, e.clientY)) Tower.setHold(true); } if (sceneOn === 'chorus' && G.act === 'chorus' && !paused()) { if (!Chorus.tap(e.clientX, e.clientY)) Sound.play('tap'); } if (sceneOn === 'mountain' && G.act === 'mountain' && !paused()) Mountain.tap(e.clientX, e.clientY); });
+  cv.addEventListener('pointerdown', e => { ptr.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (x) {} moved = 0; pinch = 0; Sound.start(); if (sceneOn === 'life' && G.act === 'life' && !paused()) Life.point(e.clientX, e.clientY, e.pointerType !== 'mouse', 'down'); if (sceneOn === 'hands' && G.act === 'hands' && !paused()) tapHands(e.clientX, e.clientY); if (sceneOn === 'lab') tapLab(e.clientX, e.clientY); if (sceneOn === 'signal') Signal.point(e.clientX, e.clientY, e.pointerType === 'touch'); if (sceneOn === 'galaxy') press(e.clientX, e.clientY); if (sceneOn === 'chase' && !paused()) Chase.tap(); if (sceneOn === 'tower' && !paused()) { if (!Tower.tap(e.clientX, e.clientY)) Tower.setHold(true); } if (sceneOn === 'chorus' && G.act === 'chorus' && !paused()) { if (!Chorus.tap(e.clientX, e.clientY)) Sound.play('tap'); } if (sceneOn === 'mountain' && G.act === 'mountain' && !paused()) Mountain.tap(e.clientX, e.clientY); });
   cv.addEventListener('pointermove', e => {
-    lookTo = [clamp((e.clientX / vw - .5) * 2, -1, 1), clamp((e.clientY / vh - .5) * 2, -1, 1)]; const p = ptr.get(e.pointerId); if (sceneOn === 'signal' && (p || e.pointerType === 'mouse')) Signal.point(e.clientX, e.clientY, e.pointerType === 'touch'); if (!p) return;
+    lookTo = [clamp((e.clientX / vw - .5) * 2, -1, 1), clamp((e.clientY / vh - .5) * 2, -1, 1)]; const p = ptr.get(e.pointerId); if (sceneOn === 'life' && G.act === 'life' && !paused() && (p || e.pointerType === 'mouse')) Life.point(e.clientX, e.clientY, e.pointerType !== 'mouse', 'move'); if (sceneOn === 'signal' && (p || e.pointerType === 'mouse')) Signal.point(e.clientX, e.clientY, e.pointerType === 'touch'); if (!p) return;
     const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy);
     if (sceneOn === 'world') { if (ptr.size === 1 && moved > 7) WorldMap.pan(dx, dy); if (ptr.size === 2) { const o = [...ptr.entries()].find(q => q[0] !== e.pointerId)[1], d = Math.hypot(e.clientX - o[0], e.clientY - o[1]); if (pinch) WorldMap.zoom(d / pinch, (e.clientX + o[0]) / 2, (e.clientY + o[1]) / 2); pinch = d; moved = 99; } }
     if (sceneOn === 'galaxy' && moved > 14) swipe(p[0], p[1], e.clientX, e.clientY);
     ptr.set(e.pointerId, [e.clientX, e.clientY]);
   });
-  const up = e => { const had = ptr.delete(e.pointerId); pinch = 0; Tower.setHold(false); swiped.clear(); swipeOn = null; GalaxyMap.swipe(null); if (e.type === 'pointerup' && had && moved < 12 && !ptr.size) tap(e.clientX, e.clientY); };
+  const up = e => { const had = ptr.delete(e.pointerId); pinch = 0; if (sceneOn === 'life') Life.point(e.clientX, e.clientY, e.pointerType !== 'mouse', 'up'); Tower.setHold(false); swiped.clear(); swipeOn = null; GalaxyMap.swipe(null); if (e.type === 'pointerup' && had && moved < 12 && !ptr.size) tap(e.clientX, e.clientY); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', e => { if (sceneOn === 'world') { e.preventDefault(); WorldMap.zoom(Math.exp(-e.deltaY * .0014), e.clientX, e.clientY); } }, { passive: false });
   // Galaxy: ships and the Ark react the moment you touch them, so fast tapping feels fast.
@@ -556,6 +655,7 @@
     if (!live()) return; if (swipeOn === null) swipeOn = Galaxy.ready('storm'); GalaxyMap.swipe([x1, y1], swipeOn); if (!swipeOn) { if (!swiped.size) { swiped.add('no'); glog('Storm is still charging.'); } return; }
     for (let k = 0; k <= 4; k++) { const x = x0 + (x1 - x0) * k / 4, y = y0 + (y1 - y0) * k / 4, i = GalaxyMap.pickAt(x, y); if (i >= 0 && !swiped.has(i) && Galaxy.storm(i, !swiped.size)) swiped.add(i); if (!swiped.has('ark') && GalaxyMap.bossAt(x, y) && Galaxy.stormBoss(!swiped.size)) { swiped.add('ark'); GalaxyMap.quake(.8); Sound.play('zap'); } const q = GalaxyMap.shipAt(x, y); if (q && swiped.size) Galaxy.shoot(q.id); }
   }
+  function tapHands(x, y) { const h = Hands.tap(x, y); if (!h) return; if (h.t === 'folk') { Sound.play('tap'); haP(any(HANDS.poke.folk), 2.4); } handsUi(); }
   function tapLab(x, y) { if (Lab.L.final) return; const h = Lab.tap(x, y); if (!h) return; Sound.play(h.t === 'bulb' ? 'idea' : 'tap'); if (h.t === 'bulb') voiceShort(`An idea! +${num(h.v)}`); }
   function tap(x, y) {
     if (sceneOn === 'world') {
@@ -573,12 +673,15 @@
   addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase();
     if (k === 'escape') { if (!$('menu').hidden) $('menu').hidden = true; else if (!$('tree').hidden) $('tX').click(); else if (!$('sheet').hidden) closeSheet(); else if (!$('top').hidden && $('card').hidden) menu(); }
+    if (sceneOn === 'life' && G.act === 'life' && !paused()) { if (k in arrows) { arrows[k] = 1; e.preventDefault(); lifeKeys(true); } if (k === ' ' && !e.repeat) { e.preventDefault(); Life.key(0, 0, true); } }
     if (e.target.tagName === 'BUTTON' && (k === ' ' || k === 'enter')) return;
+    if (k === ' ' && sceneOn === 'chase' && !e.repeat && !paused()) { e.preventDefault(); Chase.tap(); }
     if (k === ' ' && sceneOn === 'tower' && !e.repeat) { e.preventDefault(); Tower.setHold(true); }
     if (k === ' ' && sceneOn === 'lab' && $('bWork')) { e.preventDefault(); $('bWork').click(); } if (sceneOn === 'world' && G.act === 'world') { if (k === ' ') { e.preventDefault(); setSpeed(speed ? 0 : 1); } if (k === '1') setSpeed(1); if (k === '2') setSpeed(3); if (k === 'e' && $('card').hidden) $('tree').hidden ? openTree() : $('tX').click(); if (k === '+') WorldMap.zoom(1.25); if (k === '-') WorldMap.zoom(.8); const a = { arrowleft: [60, 0], arrowright: [-60, 0], arrowup: [0, 60], arrowdown: [0, -60] }[k]; if (a) WorldMap.pan(...a); }
   });
 
-  addEventListener('keyup', e => { if (e.key === ' ') Tower.setHold(false); });
+  const arrows = { arrowleft: 0, arrowright: 0, arrowup: 0, arrowdown: 0 }, lifeKeys = down => { const E = Life.L ? Life.L.era : 0; if (E === 2 || E === 4) { if (arrows.arrowup || !down) Life.key(0, 0, !!arrows.arrowup); } else Life.key(arrows.arrowright - arrows.arrowleft, arrows.arrowdown - arrows.arrowup); };
+  addEventListener('keyup', e => { if (e.key === ' ') Tower.setHold(false); const k = e.key.toLowerCase(); if (k in arrows) arrows[k] = 0; if (sceneOn === 'life') { if (k === ' ') Life.key(0, 0, false); else if (k in arrows) lifeKeys(false); } });
 
   // ---------- title picture: the professor, his desk, and what is standing behind him ----------
   function titlePic(dt) {
@@ -600,13 +703,14 @@
     if (!ptr.size && Math.random() < dt * .35) lookTo = [Math.random() * 1.6 - .8, Math.random() * .9 - .35]; look = look.map((v, i) => v + (lookTo[i] - v) * Math.min(1, dt * 5));
     if (voiceT > 0 && !paused() && (voiceT -= dt) <= 0) hush();
     const stop = paused();
+    if (sceneOn === 'seed' && $('menu').hidden) Life.film(dt); if (sceneOn === 'life' && !stop && G.act === 'life') { Life.step(dt); if (lifeSay && t > lifeSay) { lifeSay = 0; liP(LIFE.eras[Life.L.era].how); } } if (sceneOn === 'hands' && !stop && G.act === 'hands') Hands.step(dt);
     if (sceneOn === 'lab') { if (!stop) labStep(dt); }
     if (sceneOn === 'world' && G.act === 'world' && !stop) { if (speed) Sim.step(dt * speed * 1.3); newsT -= dt; if (newsT < 0) $('news').classList.remove('on'); if (newsT < -16) news(); }
     if (sceneOn === 'signal' && !stop) Signal.step(dt);
     if (sceneOn === 'galaxy' && G.act === 'galaxy' && !stop && speed) Galaxy.step(dt);
-    if (sceneOn === 'tower' && !stop) Tower.step(dt); if (sceneOn === 'mountain' && (!stop || G.act === 'lever')) Mountain.step(dt); if (sceneOn === 'chorus' && !stop && G.act === 'chorus') Chorus.step(dt); if (sceneOn === 'zoom') zoomStep();
-    if (sceneOn === 'title') titlePic(dt); else if (sceneOn === 'tower') Tower.draw(ctx, dpr, t, dt, look); else if (sceneOn === 'mountain') Mountain.draw(ctx, dpr, t, dt, look); else if (sceneOn === 'chorus') Chorus.draw(ctx, dpr, t, dt, look); else if (sceneOn === 'zoom') Finale.draw(ctx, dpr, t, dt); else if (sceneOn === 'lab') Lab.draw(ctx, dpr, t, dt, look); else if (sceneOn === 'awake') Awake.draw(ctx, dpr, t, dt, look); else if (sceneOn === 'world') WorldMap.draw(ctx, dpr, t, dt, look); else if (sceneOn === 'signal') Signal.draw(ctx, dpr, t); else GalaxyMap.draw(ctx, dpr, t, dt);
-    if (t > uiAt) { uiAt = t + .12; if (sceneOn === 'lab' && !Lab.L.final) labUi(); if (sceneOn === 'tower') towerUi(); if (G.act === 'mountain') mountUi(); if (G.act === 'chorus') chorusUi(); if (sceneOn === 'world' && G.act === 'world') worldUi(); if (G.act === 'signal') sigUi(); if (G.act === 'galaxy') galUi(); }
+    if (sceneOn === 'tower' && !stop) Tower.step(dt); if (sceneOn === 'chase' && !stop) Chase.step(dt); if (sceneOn === 'mountain' && (!stop || G.act === 'lever')) Mountain.step(dt); if (sceneOn === 'chorus' && !stop && G.act === 'chorus') Chorus.step(dt); if (sceneOn === 'zoom') zoomStep();
+    if (sceneOn === 'title') titlePic(dt); else if (sceneOn === 'seed') Life.drawFilm(ctx, dpr, t); else if (sceneOn === 'life') Life.draw(ctx, dpr, t, dt); else if (sceneOn === 'hands') Hands.draw(ctx, dpr, t); else if (sceneOn === 'tower') Tower.draw(ctx, dpr, t, dt, look); else if (sceneOn === 'chase') Chase.draw(ctx, dpr, t); else if (sceneOn === 'mountain') Mountain.draw(ctx, dpr, t, dt, look); else if (sceneOn === 'chorus') Chorus.draw(ctx, dpr, t, dt, look); else if (sceneOn === 'zoom') Finale.draw(ctx, dpr, t, dt); else if (sceneOn === 'lab') Lab.draw(ctx, dpr, t, dt, look); else if (sceneOn === 'awake') Awake.draw(ctx, dpr, t, dt, look); else if (sceneOn === 'world') WorldMap.draw(ctx, dpr, t, dt, look); else if (sceneOn === 'signal') Signal.draw(ctx, dpr, t); else GalaxyMap.draw(ctx, dpr, t, dt);
+    if (t > uiAt) { uiAt = t + .12; if (G.act === 'life') lifeUi(); if (G.act === 'hands') handsUi(); if (sceneOn === 'lab' && !Lab.L.final) labUi(); if (sceneOn === 'tower') towerUi(); if (sceneOn === 'chase') chaseUi(); if (G.act === 'mountain') mountUi(); if (G.act === 'chorus') chorusUi(); if (sceneOn === 'world' && G.act === 'world') worldUi(); if (G.act === 'signal') sigUi(); if (G.act === 'galaxy') galUi(); }
     if (t > saveAt) { saveAt = t + 8; save(); }
   }
   addEventListener('visibilitychange', () => { if (document.hidden) save(); }); addEventListener('pagehide', save);
@@ -614,5 +718,5 @@
   const hot = self.claude && self.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => { save(); return G.act === 'title' ? {} : JSON.parse(JSON.stringify(G)); });
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
-  window.__game = { advance, get G() { return G; }, resume, chapter, toWorld, toSignal, toPact, toGalaxy, toChorusIntro, toChorus, toReveal, toNight, toTower, toMountain, toLever, toEarth, openWren, zoom: (w, o) => { night = { word: w }; Object.assign(G, o); toZoom(); }, toBirth, toFate, toWant, toAwake, openSheet, openTree, get t() { return t; } };
+  window.__game = { toSeed, toLife, toPerson, toHands, toSums, toNaming, toMade, toLab, advance, get G() { return G; }, resume, chapter, toWorld, toSignal, toPact, toGalaxy, toChorusIntro, toChorus, toReveal, toNight, toTower, toMountain, toLever, toEarth, openWren, zoom: (w, o) => { night = { word: w }; Object.assign(G, o); toZoom(); }, toBirth, toFate, toWant, toAwake, openSheet, openTree, get t() { return t; } };
 }
